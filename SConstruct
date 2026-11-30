@@ -205,6 +205,7 @@ env.Append(CPPPATH=["src/"])
 # Source files to compile.
 sources = Glob("src/*.cpp")
 sources += Glob("src/editor/*.cpp")
+sources += Glob("src/editor/sdk_components/*.cpp")
 sources += Glob("src/sentry/*.cpp")
 sources += Glob("src/sentry/engine_lifecycle/*.cpp")
 sources += Glob("src/sentry/integrations/*.cpp")

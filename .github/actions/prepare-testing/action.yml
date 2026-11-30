@@ -17,6 +17,10 @@ inputs:
     description: Set to "true" to install the .NET SDK and use the Godot mono build.
     required: false
     default: "false"
+  components:
+    description: Space-separated components to install, as listed in packaging/components.yaml.
+    required: false
+    default: "crash-handler debug-symbols"
 
 runs:
   using: "composite"
@@ -29,11 +33,23 @@ runs:
         git submodule update --init --depth 1 modules/godot-cpp
         git submodule update --init --depth 1 project/test/util/json_assert
 
-    - name: Download artifact
+    - name: Download packages
       uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
       with:
-        name: sentry-godot-gdextension
-        path: project/
+        name: ${{ github.sha }}
+        path: packages/
+
+    # Installs the addon and components the way users do: unzipped over the project.
+    - name: Install addon and components
+      shell: bash
+      env:
+        COMPONENTS: ${{ inputs.components }}
+      run: |
+        unzip -qo packages/sentry-godot-[0-9]*.zip -d project/
+        for component in $COMPONENTS; do
+          unzip -qo packages/sentry-godot-"$component"-*.zip -d project/
+        done
+        rm -rf packages/
 
     - name: Install SCons
       shell: bash
@@ -113,7 +129,6 @@ runs:
     - name: Prepare project
       shell: bash
       run: |
-        find project/addons/sentry/bin/ \( -name "crashpad_handler" -o -name "sentry-crash" \) -exec chmod 755 "{}" \;
         echo "--- Rebuilding import cache"
         ${GODOT} --headless --path project/ --import --verbose
         echo "--- Finished rebuilding import cache"

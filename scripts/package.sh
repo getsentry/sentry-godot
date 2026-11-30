@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Assemble the Sentry Godot packages (addon, demo project, debug symbols) by
-# zipping a prebuilt source tree. Run with --help for usage.
+# Assemble the Sentry Godot packages (addon, demo project, and component zips)
+# by zipping a prebuilt source tree. Run with --help for usage.
 
 set -euo pipefail
 
@@ -11,11 +11,15 @@ Usage: package.sh [options]
 
 Assemble the packages from a source tree that contains the demo project and the
 built addon (addons/sentry/):
-  <name>-<version>.zip                 addon only (addons/sentry/), symbols removed
+  <name>-<version>.zip                 addon only (addons/sentry/), without components
   <name>-demo-project-<version>.zip    demo project bundled with the addon
-  <name>-debug-symbols-<version>.zip   split native debug symbols
-  <name>-crash-reporter-<version>.zip  crash reporter executables, if downloaded
-                                       (see scripts/download-crash-reporter.sh)
+  <name>-<component>-<cversion>.zip    one zip per component in packaging/components.yaml,
+                                       unzipped over a project to install it
+
+The addon zip lists the components in addons/sentry/components/index.json; each
+component zip holds a stamp, addons/sentry/components/<component>.version.
+Optional components with no files in the tree are skipped, such as the crash
+reporter when not downloaded (see scripts/download-crash-reporter.sh).
 
 Options:
   --source <dir>     Tree with addons/ and the demo project (default: project)
@@ -28,24 +32,12 @@ EOF
     exit "$1"
 }
 
-# Debug-symbol paths dropped from addon and demo zips.
-# Zip globs span '/', so one '*' covers per-arch subdirs.
-# Keep patterns platform-specific to avoid matching:
-#   - iOS XCFramework binary literally named "libsentry.ios.debug"
-#   - .NET pdbs under addons/sentry/dotnet/ are needed for local stack walking
-SYMBOL_PATTERNS=(
-    "addons/sentry/bin/linux/*.debug"
-    "addons/sentry/bin/android/*.debug"
-    "addons/sentry/bin/web/*.debug"
-    "addons/sentry/bin/windows/*.pdb"
-    "addons/sentry/bin/macos/dSYMs/*"
-    "addons/sentry/bin/ios/dSYMs/*"
-)
+# Holds the index and component stamps. Godot ignores it, so it is never exported.
+COMPONENTS_DIR="addons/sentry/components"
 
-# Optional crash reporter, shipped as its own package and dropped from addon and demo zips.
-CRASH_REPORTER_DIR="addons/sentry/crash_reporter"
+RELEASE_REPO_URL="https://github.com/getsentry/sentry-godot"
 
-# Paths dropped from the demo-project zip (in addition to the symbol patterns).
+# Paths dropped from the demo-project zip (in addition to the component files).
 DEMO_EXCLUDE_PATTERNS=(
     "project.godot"       # re-added sanitized after zipping
     "test/*"              # test suites and harness
@@ -99,6 +91,95 @@ stage_file() {
     fi
 }
 
+# Usage: sha256 <file>
+sha256() {
+    if command -v sha256sum > /dev/null; then
+        sha256sum "$1" | cut -d ' ' -f 1
+    else
+        shasum -a 256 "$1" | cut -d ' ' -f 1
+    fi
+}
+
+# Usage: package_component <meta>
+#   meta  the component's entry from $COMPONENTS_FILE, as JSON
+# Writes <name>-<id>-<version>.zip with the files and the stamp, and appends
+# the component's index entry to INDEX_ENTRIES.
+package_component() {
+    local meta="$1"
+    local id required version_file pattern patterns=()
+    id="$(jq -r '.id' <<< "$meta")"
+    required="$(jq -r '.required // false' <<< "$meta")"
+    version_file="$(jq -r '.version_file // empty' <<< "$meta")"
+    while IFS= read -r pattern; do
+        patterns+=("$pattern")
+    done < <(jq -r '.patterns[]' <<< "$meta")
+
+    local version="$VERSION"
+    if [[ -n "$version_file" ]]; then
+        version="$(grep '^version=' "$REPO_ROOT/$version_file" | cut -d '=' -f 2 || true)"
+        [[ -n "$version" ]] || abort "version missing in $version_file"
+    fi
+
+    local asset="${NAME}-${id}-${version}.zip"
+    local zipfile="$OUT_ABS/$asset"
+
+    # Without directory entries, every entry but the stamp is listed in the component index.
+    make_zip "$zipfile" -D addons -i "${patterns[@]}"
+    # When no file matches, zip writes an empty archive, which unzip rejects.
+    if ! unzip -Z1 "$zipfile" > "$WORK/$id.files" 2> /dev/null; then
+        rm -f "$zipfile" "$WORK/$id.files"
+        [[ "$required" == "true" ]] && abort "no files for required component $id in $SOURCE"
+        echo "Warning: no files for component $id in $SOURCE; skipping" >&2
+        return
+    fi
+
+    printf '%s\n' "$version" > "$WORK/$id.version"
+    stage_file "$zipfile" "$WORK/$id.version" "$COMPONENTS_DIR/$id.version"
+
+    # GitHub release asset URLs encode '+' in the build metadata.
+    local url="$RELEASE_REPO_URL/releases/download/${VERSION%%+*}/${asset//+/%2B}"
+
+    # Write the component's entry for index.json.
+    jq -n \
+        --argjson meta "$meta" \
+        --arg version "$version" \
+        --arg url "$url" \
+        --argjson size "$(wc -c < "$zipfile")" \
+        --arg sha256 "$(sha256 "$zipfile")" \
+        --rawfile files "$WORK/$id.files" \
+        '{
+            id: $meta.id,
+            title: $meta.title,
+            description: $meta.description,
+            kind: $meta.kind,
+            version: $version,
+            required: ($meta.required // false),
+            url: $url,
+            size: $size,
+            sha256: $sha256,
+            files: ($files | split("\n") | map(select(. != "")))
+        }' > "$WORK/$id.json"
+    INDEX_ENTRIES+=("$WORK/$id.json")
+
+    echo "Wrote $zipfile"
+}
+
+# Usage: assert_no_component_files <zipfile>
+# Aborts if the archive holds a file that belongs to a component.
+assert_no_component_files() {
+    local leaked
+    leaked="$(unzip -Z1 "$1" | sort | comm -12 - "$WORK/all.files")"
+    if [[ -n "$leaked" ]]; then
+        abort "$1 contains component files:"$'\n'"$leaked"
+    fi
+}
+
+# Usage: stage_index <zipfile>
+stage_index() {
+    stage_file "$1" "$WORK/index.json" "$COMPONENTS_DIR/index.json"
+    stage_file "$1" "$WORK/.gdignore" "$COMPONENTS_DIR/.gdignore"
+}
+
 # --- Parse arguments ---
 
 SOURCE="project"
@@ -122,6 +203,9 @@ mkdir -p "$OUTPUT"
 OUT_ABS="$(cd "$OUTPUT" && pwd)"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+command -v jq > /dev/null || abort "jq is required"
+command -v yq > /dev/null || abort "yq is required"
 
 # --- Resolve version ---
 
@@ -155,17 +239,45 @@ if [[ -d "$SOURCE/addons/sentry/bin" ]]; then
     find "$SOURCE/addons/sentry/bin/" \( -name "crashpad_handler" -o -name "sentry-crash" \) -exec chmod 755 "{}" \;
 fi
 
-# --- Debug symbols package ---
+# --- Component packages ---
 
-zipfile="$OUT_ABS/${NAME}-debug-symbols-${VERSION}.zip"
-make_zip "$zipfile" addons -i "${SYMBOL_PATTERNS[@]}"
-echo "Wrote $zipfile"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+COMPONENTS_FILE="$WORK/components.json"
+yq -o=json '.' "$REPO_ROOT/packaging/components.yaml" > "$COMPONENTS_FILE"
+
+INDEX_ENTRIES=()
+
+COMPONENTS=()
+while IFS= read -r meta; do
+    COMPONENTS+=("$meta")
+done < <(jq -c '.[]' "$COMPONENTS_FILE")
+for meta in "${COMPONENTS[@]}"; do
+    package_component "$meta"
+done
+
+cat "$WORK"/*.files | sort > "$WORK/all.files"
+duplicates="$(uniq -d "$WORK/all.files")"
+if [[ -n "$duplicates" ]]; then
+    abort "files belong to more than one component:"$'\n'"$duplicates"
+fi
+
+jq -s '{components: .}' "${INDEX_ENTRIES[@]}" > "$WORK/index.json"
+: > "$WORK/.gdignore"
+
+COMPONENT_PATTERNS=("$COMPONENTS_DIR/*")
+while IFS= read -r pattern; do
+    COMPONENT_PATTERNS+=("$pattern")
+done < <(jq -r '.[].patterns[]' "$COMPONENTS_FILE")
 
 # --- Addon package ---
 
 zipfile="$OUT_ABS/${NAME}-${VERSION}.zip"
-make_zip "$zipfile" addons/sentry -x "${SYMBOL_PATTERNS[@]}" "$CRASH_REPORTER_DIR/*"
+make_zip "$zipfile" addons/sentry -x "${COMPONENT_PATTERNS[@]}"
+assert_no_component_files "$zipfile"
 stage_file "$zipfile" "$LICENSE_ABS" "addons/sentry/LICENSE.md"
+stage_index "$zipfile"
 echo "Wrote $zipfile"
 
 # --- Demo project package ---
@@ -175,28 +287,18 @@ if [[ ! -f "$SOURCE/project.godot" ]]; then
 fi
 
 zipfile="$OUT_ABS/${NAME}-demo-project-${VERSION}.zip"
-make_zip "$zipfile" . -x "${DEMO_EXCLUDE_PATTERNS[@]}" "${SYMBOL_PATTERNS[@]}" "$CRASH_REPORTER_DIR/*"
+make_zip "$zipfile" . -x "${DEMO_EXCLUDE_PATTERNS[@]}" "${COMPONENT_PATTERNS[@]}"
+assert_no_component_files "$zipfile"
 
 # Sanitize project.godot: drop [editor_plugins]/[gdunit4] sections, clear DSN.
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
 awk '/^\[editor_plugins\]/ { skip=1; next } /^\[gdunit4\]/ { skip=1; next } /^\[/ { skip=0 } !skip' \
-    "$SOURCE/project.godot" | sed '/^options\/dsn=/d' > "$tmp/project.godot"
-( cd "$tmp" && zip -q "$zipfile" project.godot )
+    "$SOURCE/project.godot" | sed '/^options\/dsn=/d' > "$WORK/project.godot"
+( cd "$WORK" && zip -q "$zipfile" project.godot )
 
 # Include LICENSE.md at the project root for the demo and in addons/sentry/
 # so the addon remains licensed if copied out of the demo project.
 stage_file "$zipfile" "$LICENSE_ABS" "LICENSE.md"
 stage_file "$zipfile" "$LICENSE_ABS" "addons/sentry/LICENSE.md"
+stage_index "$zipfile"
 
 echo "Wrote $zipfile"
-
-# --- Crash reporter package ---
-
-if [[ -d "$SOURCE/$CRASH_REPORTER_DIR" ]]; then
-    zipfile="$OUT_ABS/${NAME}-crash-reporter-${VERSION}.zip"
-    make_zip "$zipfile" "$CRASH_REPORTER_DIR"
-    echo "Wrote $zipfile"
-else
-    echo "Warning: $SOURCE/$CRASH_REPORTER_DIR not found; skipping crash reporter package (see scripts/download-crash-reporter.sh)" >&2
-fi

@@ -1,0 +1,61 @@
+# Parts of the SDK shipped as separate downloads, such as crash reporter.
+#
+# This file defines each component: its files and how it is shown to users.
+# scripts/package.sh reads it to build the component zips and the addon's index.
+#
+# Fields:
+#   id            used in zip and version stamp file names
+#   title         short name shown to users
+#   description   what the component does, shown to users
+#   kind          runtime (exported with the game) or symbols (never exported)
+#   required      whether the SDK expects it to be installed (aka not optional)
+#   version_file  .properties file with the version of an external component;
+#                 defaults to the SDK version when omitted
+#   patterns      component files, relative to the project/ dir;
+#                 '*' also matches '/'
+
+- id: crash-handler
+  title: Crash handlers
+  description: >-
+    Capture native crashes on Windows and Linux.
+    Required for crash reporting in exported games and editor runs.
+  kind: runtime
+  required: true
+  patterns:
+    - addons/sentry/bin/linux/*/crashpad_handler
+    - addons/sentry/bin/linux/*/sentry-crash
+    - addons/sentry/bin/windows/*/crashpad_handler.exe
+    - addons/sentry/bin/windows/*/crashpad_wer.dll
+    - addons/sentry/bin/windows/*/sentry-crash.exe
+    - addons/sentry/bin/windows/*/sentry-wer.dll
+
+- id: crash-reporter
+  title: Crash reporter
+  description: >-
+    Show a dialog after a native crash on Windows and Linux, letting the player
+    review, comment on, and send the report. Needed only when the crash reporter
+    is enabled in Project Settings under Sentry > Crash Reporter.
+  kind: runtime
+  required: false
+  version_file: modules/sentry-crash-reporter.properties
+  patterns:
+    - addons/sentry/crash_reporter/*
+
+- id: debug-symbols
+  title: Debug symbols
+  description: >-
+    Debug files for the Sentry SDK libraries on all platforms. Install them to
+    debug the SDK locally or to upload them to Sentry. They are never exported
+    with the game and add about 1 GB to the project folder.
+  kind: symbols
+  required: false
+  # Keep patterns platform-specific to avoid matching:
+  #   - iOS XCFramework binary literally named "libsentry.ios.debug"
+  #   - .NET pdbs under addons/sentry/dotnet/ are needed for local stack walking
+  patterns:
+    - addons/sentry/bin/linux/*.debug
+    - addons/sentry/bin/android/*.debug
+    - addons/sentry/bin/web/*.debug
+    - addons/sentry/bin/windows/*.pdb
+    - addons/sentry/bin/macos/dSYMs/*
+    - addons/sentry/bin/ios/dSYMs/*
