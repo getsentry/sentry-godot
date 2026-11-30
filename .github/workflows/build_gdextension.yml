@@ -377,7 +377,7 @@ jobs:
           no-cache: true
 
       - name: Select Xcode version
-        if: matrix.platform == 'macos'
+        if: matrix.platform == 'macos' || matrix.platform == 'ios'
         run: |
           sudo xcode-select -s /Applications/Xcode_${{env.XCODE_VERSION}}.app/Contents/Developer
           xcodebuild -version
@@ -405,7 +405,7 @@ jobs:
       - name: Verify macOS binary compatibility
         if: matrix.platform == 'macos'
         shell: bash
-        run: ./scripts/verify-macos-binaries.sh
+        run: ./scripts/verify-macos-binaries.py
 
       - name: Upload artifacts
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7
