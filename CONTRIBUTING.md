@@ -85,7 +85,7 @@ SCons builds Sentry Cocoa from `modules/sentry-cocoa` and links it statically in
 To build only the Cocoa dependency:
 
 ```bash
-scons -j 11 platform=macos target=editor debug_symbols=yes sentry_cocoa
+scons -j 11 platform=macos target=editor debug_symbols=yes build_library=no sentry_cocoa
 ```
 
 ### iOS
