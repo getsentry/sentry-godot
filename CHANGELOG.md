@@ -2,6 +2,10 @@
 
 ## Unreleased (3.0.0-beta.1)
 
+### Breaking changes
+
+- Windows/Linux: The addon package no longer includes crash handlers, the crash reporter, or debug symbols. They ship as separate component zips on the release. To keep native crash reporting, install the crash handlers component ([#1140](https://github.com/getsentry/sentry-godot/pull/1140))
+
 ### Dependencies
 
 - Bump Native SDK from v0.17.7 to v1.0.0-beta.2
