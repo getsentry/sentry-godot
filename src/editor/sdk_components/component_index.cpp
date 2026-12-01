@@ -55,6 +55,15 @@ ComponentIndex ComponentIndex::load() {
 	return index;
 }
 
+const Component *ComponentIndex::find_by_id(const String &p_id) const {
+	for (const Component &component : components) {
+		if (component.id == p_id) {
+			return &component;
+		}
+	}
+	return nullptr;
+}
+
 const Component *ComponentIndex::find_by_file(const String &p_path) const {
 	for (const Component &component : components) {
 		if (component.files.has(p_path)) {

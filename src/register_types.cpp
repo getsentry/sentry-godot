@@ -143,6 +143,9 @@ void register_editor_classes() {
 	GDREGISTER_INTERNAL_CLASS(SentryEditorExportPluginIOS);
 	GDREGISTER_INTERNAL_CLASS(SentryEditorExportPluginMacOS);
 	GDREGISTER_INTERNAL_CLASS(SentryEditorExportPluginNative);
+	GDREGISTER_INTERNAL_CLASS(SentryComponentInstallJob);
+	GDREGISTER_INTERNAL_CLASS(SentryComponentInstaller);
+	GDREGISTER_INTERNAL_CLASS(SentryComponentList);
 	GDREGISTER_INTERNAL_CLASS(SentryEditorPlugin);
 
 #ifndef WINDOWS_ENABLED

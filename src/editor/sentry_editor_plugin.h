@@ -2,6 +2,10 @@
 
 #ifdef TOOLS_ENABLED
 
+#include "editor/sdk_components/component_installer.h"
+#include "editor/sdk_components/component_list.h"
+
+#include <godot_cpp/classes/accept_dialog.hpp>
 #include <godot_cpp/classes/editor_export_plugin.hpp>
 #include <godot_cpp/classes/editor_plugin.hpp>
 
@@ -17,6 +21,15 @@ private:
 	Ref<EditorExportPlugin> _web_export_plugin;
 	Ref<EditorExportPlugin> _ios_export_plugin;
 	Ref<EditorExportPlugin> _macos_export_plugin;
+
+	SentryComponentInstaller *_component_installer = nullptr;
+	AcceptDialog *_components_dialog = nullptr;
+	SentryComponentList *_component_list = nullptr;
+
+	void _add_components_ui();
+	void _remove_components_ui();
+	void _show_components_dialog();
+	void _warn_about_components();
 
 protected:
 	static void _bind_methods() {}

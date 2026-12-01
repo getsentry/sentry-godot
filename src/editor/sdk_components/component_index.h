@@ -40,6 +40,9 @@ public:
 	// Returns all components in index order; empty if there is no index (as in a development tree).
 	const godot::Vector<Component> &get_components() const { return components; }
 
+	// Returns the component with the given id, or nullptr.
+	const Component *find_by_id(const godot::String &p_id) const;
+
 	// Returns the component that ships the project-relative path, or nullptr.
 	const Component *find_by_file(const godot::String &p_path) const;
 
