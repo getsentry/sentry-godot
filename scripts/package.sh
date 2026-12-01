@@ -17,7 +17,8 @@ built addon (addons/sentry/):
                                        unzipped over a project to install it
 
 The addon zip lists the components in addons/sentry/components/index.json; each
-component zip holds a stamp, addons/sentry/components/<component>.version.
+component zip holds a stamp, addons/sentry/components/<component>.version, and
+the list of its files, addons/sentry/components/<component>.files.
 Optional components with no files in the tree are skipped, such as the crash
 reporter when not downloaded (see scripts/download-crash-reporter.sh).
 
@@ -32,7 +33,7 @@ EOF
     exit "$1"
 }
 
-# Holds the index and component stamps. Godot ignores it, so it is never exported.
+# Holds the index, component stamps and file lists. Godot ignores it, so it is never exported.
 COMPONENTS_DIR="addons/sentry/components"
 
 RELEASE_REPO_URL="https://github.com/getsentry/sentry-godot"
@@ -102,7 +103,7 @@ sha256() {
 
 # Usage: package_component <meta>
 #   meta  the component's entry from $COMPONENTS_FILE, as JSON
-# Writes <name>-<id>-<version>.zip with the files and the stamp, and appends
+# Writes <name>-<id>-<version>.zip with the files, their list and the stamp, and appends
 # the component's index entry to INDEX_ENTRIES.
 package_component() {
     local meta="$1"
@@ -123,7 +124,7 @@ package_component() {
     local asset="${NAME}-${id}-${version}.zip"
     local zipfile="$OUT_ABS/$asset"
 
-    # Without directory entries, every entry but the stamp is listed in the component index.
+    # Without directory entries, the entries at this point are exactly the component's files.
     make_zip "$zipfile" -D addons -i "${patterns[@]}"
     # When no file matches, zip writes an empty archive, which unzip rejects.
     if ! unzip -Z1 "$zipfile" > "$WORK/$id.files" 2> /dev/null; then
@@ -135,6 +136,8 @@ package_component() {
 
     printf '%s\n' "$version" > "$WORK/$id.version"
     stage_file "$zipfile" "$WORK/$id.version" "$COMPONENTS_DIR/$id.version"
+    # Installed alongside the files, the list tells a later update or removal what to delete.
+    stage_file "$zipfile" "$WORK/$id.files" "$COMPONENTS_DIR/$id.files"
 
     # GitHub release asset URLs encode '+' in the build metadata.
     local url="$RELEASE_REPO_URL/releases/download/${VERSION%%+*}/${asset//+/%2B}"
