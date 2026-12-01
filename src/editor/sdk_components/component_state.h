@@ -5,6 +5,7 @@
 #include "editor/sdk_components/component_index.h"
 
 #include <godot_cpp/templates/vector.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 
 namespace editor::sdk_components {
@@ -26,6 +27,15 @@ godot::String get_installed_version(const godot::String &p_id);
 
 // Returns the project-relative path of the component's installed record.
 godot::String get_record_path(const godot::String &p_id);
+
+// Returns the project-relative path of the list of files an installed component leaves,
+// i.e. addons/sentry/components/<id>.files.
+godot::String get_file_list_path(const godot::String &p_id);
+
+// Returns the project-relative paths the installed component put in the project.
+// These may differ from the files in the index, which describes the version the
+// SDK expects.
+godot::PackedStringArray get_installed_files(const godot::String &p_id);
 
 enum class ComponentState {
 	NOT_INSTALLED,

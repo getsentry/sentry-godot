@@ -37,6 +37,47 @@ String _write_file(const String &p_path, const PackedByteArray &p_data) {
 	return String();
 }
 
+// Deletes a project file and the directories it leaves empty, up to the addon's root.
+bool _delete_file(const String &p_path) {
+	if (FileAccess::file_exists(p_path) && DirAccess::remove_absolute(p_path) != OK) {
+		return false;
+	}
+	String dir = p_path.get_base_dir();
+	while (dir.begins_with("res://addons/sentry/") && DirAccess::dir_exists_absolute(dir)) {
+		if (!DirAccess::get_files_at(dir).is_empty() || !DirAccess::get_directories_at(dir).is_empty()) {
+			break;
+		}
+		if (DirAccess::remove_absolute(dir) != OK) {
+			break;
+		}
+		dir = dir.get_base_dir();
+	}
+	return true;
+}
+
+// Deletes the stamp, the files and the file list of an installed component.
+String _remove_installed_files(const String &p_id) {
+	// The id becomes part of the stamp and list paths.
+	if (!p_id.is_valid_filename() || p_id.contains("..")) {
+		return vformat("Invalid component id \"%s\".", p_id);
+	}
+
+	// The stamp goes first, so a failed removal does not look installed.
+	PackedStringArray paths = { "res://" + editor::sdk_components::get_record_path(p_id) };
+	// The installed version may ship different files than the one in the index.
+	for (const String &file : editor::sdk_components::get_installed_files(p_id)) {
+		paths.push_back("res://" + file);
+	}
+	paths.push_back("res://" + editor::sdk_components::get_file_list_path(p_id));
+
+	for (const String &path : paths) {
+		if (!_delete_file(path)) {
+			return vformat("Cannot remove \"%s\".", path);
+		}
+	}
+	return String();
+}
+
 void _rescan_filesystem() {
 	EditorFileSystem *filesystem = EditorInterface::get_singleton()->get_resource_filesystem();
 	if (filesystem && !filesystem->is_scanning()) {
@@ -150,9 +191,10 @@ String SentryComponentInstallJob::_extract_download() const {
 	}
 
 	const String stamp = editor::sdk_components::get_record_path(_component.id);
+	const String file_list = editor::sdk_components::get_file_list_path(_component.id);
 	const PackedStringArray entries = zip->get_files();
 	for (const String &entry : entries) {
-		if (entry != stamp && !_component.files.has(entry)) {
+		if (entry != stamp && entry != file_list && !_component.files.has(entry)) {
 			return vformat("Archive has an unexpected entry \"%s\".", entry);
 		}
 	}
@@ -167,11 +209,21 @@ String SentryComponentInstallJob::_extract_download() const {
 	if (stamp_data.get_string_from_utf8().strip_edges() != _component.version) {
 		return vformat("Archive is not version %s.", _component.version);
 	}
+	const PackedByteArray file_list_data = entries.has(file_list)
+			? zip->read_file(file_list)
+			: PackedByteArray();
+	const PackedStringArray listed = file_list_data.get_string_from_utf8().split("\n", false);
+	bool list_matches = listed.size() == _component.files.size();
+	for (int i = 0; list_matches && i < listed.size(); i++) {
+		list_matches = _component.files.has(listed[i].strip_edges());
+	}
+	if (!list_matches) {
+		return "Archive file list does not match the component index.";
+	}
 
-	// The stamp goes first and comes back last, so a failed install does not look installed.
-	const String stamp_path = "res://" + stamp;
-	if (FileAccess::file_exists(stamp_path) && DirAccess::remove_absolute(stamp_path) != OK) {
-		return vformat("Cannot remove \"%s\".", stamp_path);
+	const String remove_error = _remove_installed_files(_component.id);
+	if (!remove_error.is_empty()) {
+		return remove_error;
 	}
 
 	for (const String &file : _component.files) {
@@ -186,7 +238,13 @@ String SentryComponentInstallJob::_extract_download() const {
 		}
 	}
 
-	return _write_file(stamp_path, stamp_data);
+	// Write the file list, so the future update can clean it up.
+	const String error = _write_file("res://" + file_list, file_list_data);
+	if (!error.is_empty()) {
+		return error;
+	}
+	// The stamp is written last, so a failed install does not look installed.
+	return _write_file("res://" + stamp, stamp_data);
 }
 
 void SentryComponentInstallJob::_process(double p_delta) {
@@ -270,34 +328,12 @@ void SentryComponentInstaller::remove(const String &p_id) {
 	if (_jobs.has(p_id)) {
 		return;
 	}
-	const ComponentIndex index = ComponentIndex::load();
-	const Component *component = index.find_by_id(p_id);
-	ERR_FAIL_NULL_MSG(component, vformat("Sentry: Unknown component \"%s\".", p_id));
-
 	_errors.erase(p_id);
 	_failed_urls.erase(p_id);
 
-	PackedStringArray paths = { "res://" + editor::sdk_components::get_record_path(p_id) };
-	for (const String &file : component->files) {
-		paths.push_back("res://" + file);
-	}
-	for (const String &path : paths) {
-		if (FileAccess::file_exists(path) && DirAccess::remove_absolute(path) != OK) {
-			_errors[p_id] = vformat("Cannot remove \"%s\".", path);
-			break;
-		}
-
-		// Remove the directories the file leaves empty, up to the addon's root.
-		String dir = path.get_base_dir();
-		while (dir.begins_with("res://addons/sentry/") && DirAccess::dir_exists_absolute(dir)) {
-			if (!DirAccess::get_files_at(dir).is_empty() || !DirAccess::get_directories_at(dir).is_empty()) {
-				break;
-			}
-			if (DirAccess::remove_absolute(dir) != OK) {
-				break;
-			}
-			dir = dir.get_base_dir();
-		}
+	const String error = _remove_installed_files(p_id);
+	if (!error.is_empty()) {
+		_errors[p_id] = error;
 	}
 
 	_rescan_filesystem();
