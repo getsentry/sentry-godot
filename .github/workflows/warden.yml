@@ -1,0 +1,70 @@
+name: Warden (non-main)
+
+# The org-level Warden workflow only runs on PRs that target main. This runs
+# the same review on PRs that target any other branch, such as v3 or a stacked
+# branch. Keep the steps in sync with getsentry/.github/.github/workflows/warden.yml.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches-ignore:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+
+jobs:
+  warden:
+    # Secrets are unavailable to PRs from forks.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Checkout org config
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          repository: ${{ github.repository_owner }}/.github
+          path: .warden-org
+
+      - name: Analyze
+        id: analyze
+        uses: getsentry/warden@d8dcafd890163a0d6fa9b6601f8922cecc879e04 # v0
+        env:
+          WARDEN_OPENROUTER_API_KEY: ${{ secrets.WARDEN_OPENROUTER_API_KEY }}
+          WARDEN_MODEL: ${{ secrets.WARDEN_MODEL }}
+          WARDEN_SENTRY_DSN: ${{ secrets.WARDEN_SENTRY_DSN }}
+          WARDEN_SERVICE_URL: ${{ vars.WARDEN_SERVICE_URL }}
+          WARDEN_SERVICE_TOKEN: ${{ secrets.WARDEN_SERVICE_TOKEN }}
+        with:
+          mode: analyze
+          base-config-path: .warden-org/warden.toml
+
+      - name: Create Warden app token
+        id: app-token
+        if: ${{ always() && steps.analyze.outputs.findings-file != '' }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.WARDEN_APP_ID }}
+          private-key: ${{ secrets.WARDEN_PRIVATE_KEY }}
+
+      - name: Report
+        if: ${{ always() && steps.analyze.outputs.findings-file != '' && steps.app-token.outcome == 'success' }}
+        uses: getsentry/warden@d8dcafd890163a0d6fa9b6601f8922cecc879e04 # v0
+        env:
+          WARDEN_OPENROUTER_API_KEY: ${{ secrets.WARDEN_OPENROUTER_API_KEY }}
+          WARDEN_MODEL: ${{ secrets.WARDEN_MODEL }}
+          WARDEN_SENTRY_DSN: ${{ secrets.WARDEN_SENTRY_DSN }}
+          WARDEN_SERVICE_URL: ${{ vars.WARDEN_SERVICE_URL }}
+          WARDEN_SERVICE_TOKEN: ${{ secrets.WARDEN_SERVICE_TOKEN }}
+        with:
+          mode: report
+          findings-file: ${{ steps.analyze.outputs.findings-file }}
+          github-token: ${{ steps.app-token.outputs.token }}
+          base-config-path: .warden-org/warden.toml
