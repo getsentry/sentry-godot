@@ -4,7 +4,7 @@
 #if defined(TESTS_ENABLED) && defined(TOOLS_ENABLED)
 
 #include "cpp_test_helpers.h"
-#include "editor/sdk_components/component_installer.h"
+#include "editor/sdk_components/component_archive.h"
 #include "editor/sdk_components/component_state.h"
 
 #include <godot_cpp/classes/dir_access.hpp>
