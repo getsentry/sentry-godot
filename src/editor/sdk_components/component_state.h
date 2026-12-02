@@ -1,0 +1,68 @@
+#pragma once
+
+#ifdef TOOLS_ENABLED
+
+#include "editor/sdk_components/component_index.h"
+
+#include <godot_cpp/templates/vector.hpp>
+#include <godot_cpp/variant/string.hpp>
+
+namespace editor::sdk_components {
+
+// Whether a project-relative path stays inside the addon. Checked for paths that
+// come from the project or a download, before a file is written or deleted.
+inline bool is_addon_path(const godot::String &p_path) {
+	return p_path.begins_with("addons/sentry/") && !p_path.contains("..");
+}
+
+// Returns the record an installed component leaves, addons/sentry/components/<id>.json,
+// or a component with an empty id if not installed.
+// The record describes the installed version; the index describes the version the SDK expects.
+// Their versions and files may differ.
+Component get_installed_component(const godot::String &p_id);
+
+// Returns the version of the installed component, or empty if not installed.
+godot::String get_installed_version(const godot::String &p_id);
+
+enum class ComponentState {
+	NOT_INSTALLED,
+	INSTALLED,
+	OUTDATED,
+};
+
+// Compares the installed version with the version in the index.
+ComponentState get_state(const Component &p_component);
+
+enum class FileStatus {
+	OK,
+	MISSING,
+	NOT_INSTALLED,
+	OUTDATED,
+};
+
+// The result of check_file(): whether the file can be used, and if not, why and how to fix it.
+struct FileCheck {
+	FileStatus status = FileStatus::OK;
+	godot::String path;
+	// The component that ships the file; empty if none does.
+	Component component;
+
+	bool is_ok() const { return status == FileStatus::OK; }
+	bool is_component_file() const { return !component.id.is_empty(); }
+
+	// Explains a status other than OK, for example "Component "Crash handlers" is not installed."
+	godot::String describe() const;
+
+	// Tells how to install the component, or empty if no component ships the file.
+	godot::String get_install_hint() const;
+};
+
+// Checks that a file exists and, if a component ships it, that the component is installed and current.
+FileCheck check_file(const godot::String &p_path);
+
+// Tells the user how to install or update the given SDK components.
+godot::String make_install_hint(const godot::Vector<Component> &p_components);
+
+} // namespace editor::sdk_components
+
+#endif // TOOLS_ENABLED

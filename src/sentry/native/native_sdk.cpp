@@ -1,5 +1,6 @@
 #include "native_sdk.h"
 
+#include "editor/sdk_components/component_state.h"
 #include "sentry.h"
 #include "sentry/common_defs.h"
 #include "sentry/level.h"
@@ -37,6 +38,21 @@ using sentry::SentryEvent;
 using NativeEvent = sentry::native::NativeEvent;
 using NativeLog = sentry::native::NativeLog;
 using NativeMetric = sentry::native::NativeMetric;
+
+#ifdef TOOLS_ENABLED
+using editor::sdk_components::FileCheck;
+using editor::sdk_components::FileStatus;
+
+// Prints why a file can't be used. An outdated component is an error; other problems are warnings.
+void _print_file_problem(const FileCheck &p_check, const String &p_consequence) {
+	const String msg = vformat("Sentry: %s %s %s", p_check.describe(), p_consequence, p_check.get_install_hint()).strip_edges();
+	if (p_check.status == FileStatus::OUTDATED) {
+		ERR_PRINT(msg);
+	} else {
+		WARN_PRINT(msg);
+	}
+}
+#endif // TOOLS_ENABLED
 
 #ifdef SENTRY_CRASH_BACKEND_NATIVE
 
@@ -110,6 +126,56 @@ String _resolve_crash_reporter_path(const String &p_path) {
 	return String();
 }
 
+// Sets the crash handler path, or disables the crash backend if the handler can't be used.
+void _configure_crash_handler(sentry_options_t *p_options) {
+	// Establish handler path.
+#ifdef SENTRY_CRASH_BACKEND_NATIVE
+	String handler_fn = "sentry-crash";
+	const String backend_dir = "native";
+#else
+	String handler_fn = "crashpad_handler";
+	const String backend_dir = "crashpad";
+#endif
+
+	String platform_dir;
+	String export_subdir;
+#ifdef LINUX_ENABLED
+	platform_dir = String("linux").path_join(Engine::get_singleton()->get_architecture_name()).path_join(backend_dir);
+#elif MACOS_ENABLED
+	platform_dir = "macos";
+	export_subdir = "../Frameworks";
+#elif WINDOWS_ENABLED
+	handler_fn += ".exe";
+	platform_dir = String("windows").path_join(Engine::get_singleton()->get_architecture_name()).path_join(backend_dir);
+#else
+	ERR_PRINT("Sentry: Internal Error: NativeSDK should not be initialized on an unsupported platform (this should not happen).");
+#endif
+	String exe_dir = OS::get_singleton()->get_executable_path().get_base_dir();
+	String handler_path = exe_dir.path_join(export_subdir).path_join(handler_fn);
+	if (!FileAccess::file_exists(handler_path)) {
+		const String addon_bin_dir = "res://addons/sentry/bin/";
+		handler_path = ProjectSettings::get_singleton()->globalize_path(
+				addon_bin_dir.path_join(platform_dir).path_join(handler_fn));
+	}
+
+#ifdef TOOLS_ENABLED
+	const FileCheck check = editor::sdk_components::check_file(handler_path);
+	if (!check.is_ok()) {
+		_print_file_problem(check, "Native crash reporting is disabled.");
+		sentry_options_set_backend(p_options, NULL);
+		return;
+	}
+#else
+	if (!FileAccess::file_exists(handler_path)) {
+		WARN_PRINT_ONCE(vformat("Sentry: Crash handler not found at \"%s\". Native crash reporting is disabled.", handler_path));
+		sentry_options_set_backend(p_options, NULL);
+		return;
+	}
+#endif // TOOLS_ENABLED
+
+	sentry_options_set_handler_path(p_options, handler_path.utf8().get_data());
+}
+
 void _configure_crash_reporter(sentry_options_t *p_options, const String &p_database_path) {
 	Ref<sentry::SentryCrashReporterOptions> reporter_opts = SENTRY_OPTIONS()->get_crash_reporter();
 	if (!reporter_opts->get_enabled()) {
@@ -129,6 +195,13 @@ void _configure_crash_reporter(sentry_options_t *p_options, const String &p_data
 	}
 
 	const String resolved_path = _resolve_crash_reporter_path(path);
+#ifdef TOOLS_ENABLED
+	const FileCheck check = editor::sdk_components::check_file(resolved_path.is_empty() ? path : resolved_path);
+	if (!check.is_ok()) {
+		_print_file_problem(check, "Crashes will be sent without the reporter dialog.");
+		return;
+	}
+#endif // TOOLS_ENABLED
 	if (resolved_path.is_empty()) {
 		WARN_PRINT_ONCE(vformat("Sentry: Crash reporter not found at \"%s\". Crashes will be sent without the reporter dialog.", path));
 		return;
@@ -577,42 +650,7 @@ void NativeSDK::init() {
 	sentry_options_set_crash_upload_mode(options, _to_native(native->get_crash_upload_mode()));
 #endif
 
-	// Establish handler path.
-#ifdef SENTRY_CRASH_BACKEND_NATIVE
-	String handler_fn = "sentry-crash";
-	const String backend_dir = "native";
-#else
-	String handler_fn = "crashpad_handler";
-	const String backend_dir = "crashpad";
-#endif
-
-	String platform_dir;
-	String export_subdir;
-#ifdef LINUX_ENABLED
-	platform_dir = String("linux").path_join(Engine::get_singleton()->get_architecture_name()).path_join(backend_dir);
-#elif MACOS_ENABLED
-	platform_dir = "macos";
-	export_subdir = "../Frameworks";
-#elif WINDOWS_ENABLED
-	handler_fn += ".exe";
-	platform_dir = String("windows").path_join(Engine::get_singleton()->get_architecture_name()).path_join(backend_dir);
-#else
-	ERR_PRINT("Sentry: Internal Error: NativeSDK should not be initialized on an unsupported platform (this should not happen).");
-#endif
-	String exe_dir = OS::get_singleton()->get_executable_path().get_base_dir();
-	String handler_path = exe_dir.path_join(export_subdir).path_join(handler_fn);
-	if (!FileAccess::file_exists(handler_path)) {
-		const String addon_bin_dir = "res://addons/sentry/bin/";
-		handler_path = ProjectSettings::get_singleton()->globalize_path(
-				addon_bin_dir.path_join(platform_dir).path_join(handler_fn));
-	}
-	if (FileAccess::file_exists(handler_path)) {
-		sentry_options_set_handler_path(options, handler_path.utf8().get_data());
-	} else {
-		ERR_PRINT(vformat("Sentry: Failed to locate crash handler - %s backend disabled", handler_path));
-		sentry_options_set_backend(options, NULL);
-	}
-
+	_configure_crash_handler(options);
 	_configure_crash_reporter(options, db_path);
 
 	CharString view_hierarchy_path;
