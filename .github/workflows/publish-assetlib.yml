@@ -1,8 +1,11 @@
 name: 📦 Publish to AssetLib
 
 on:
-  release:
-    types: [published]
+  # NOTE: Automatic publishing on release is disabled: AssetLib rejects our
+  # releases because they contain standalone executables, which AssetLib
+  # submission rules prohibit.
+  # release:
+  #   types: [published]
   workflow_dispatch:
     inputs:
       force:
