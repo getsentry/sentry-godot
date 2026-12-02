@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (3.0.0-beta.1)
+
+### Dependencies
+
+- Bump Native SDK from v0.17.7 to v1.0.0-beta.2
+  - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#100-beta2)
+  - [diff](https://github.com/getsentry/sentry-native/compare/0.17.7...1.0.0-beta.2)
+
 ## Unreleased
 
 ### Features
