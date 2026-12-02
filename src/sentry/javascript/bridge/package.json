@@ -18,7 +18,7 @@
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
-    "terser": "^5.44.1",
+    "terser": "^5.51.4",
     "terser-webpack-plugin": "^5.3.17",
     "ts-loader": "^9.5.4",
     "typescript": "^5.9.3",
