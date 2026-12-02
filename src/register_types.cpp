@@ -146,6 +146,7 @@ void register_editor_classes() {
 	GDREGISTER_INTERNAL_CLASS(SentryComponentInstallJob);
 	GDREGISTER_INTERNAL_CLASS(SentryComponentInstaller);
 	GDREGISTER_INTERNAL_CLASS(SentryComponentList);
+	GDREGISTER_INTERNAL_CLASS(SentryComponentManager);
 	GDREGISTER_INTERNAL_CLASS(SentryEditorPlugin);
 
 #ifndef WINDOWS_ENABLED
