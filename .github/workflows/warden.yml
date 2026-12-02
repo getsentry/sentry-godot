@@ -23,12 +23,6 @@ jobs:
     # Secrets are unavailable to PRs from forks.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    env:
-      WARDEN_OPENROUTER_API_KEY: ${{ secrets.WARDEN_OPENROUTER_API_KEY }}
-      WARDEN_MODEL: ${{ secrets.WARDEN_MODEL }}
-      WARDEN_SENTRY_DSN: ${{ secrets.WARDEN_SENTRY_DSN }}
-      WARDEN_SERVICE_URL: ${{ vars.WARDEN_SERVICE_URL }}
-      WARDEN_SERVICE_TOKEN: ${{ secrets.WARDEN_SERVICE_TOKEN }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -42,6 +36,12 @@ jobs:
       - name: Analyze
         id: analyze
         uses: getsentry/warden@d8dcafd890163a0d6fa9b6601f8922cecc879e04 # v0
+        env:
+          WARDEN_OPENROUTER_API_KEY: ${{ secrets.WARDEN_OPENROUTER_API_KEY }}
+          WARDEN_MODEL: ${{ secrets.WARDEN_MODEL }}
+          WARDEN_SENTRY_DSN: ${{ secrets.WARDEN_SENTRY_DSN }}
+          WARDEN_SERVICE_URL: ${{ vars.WARDEN_SERVICE_URL }}
+          WARDEN_SERVICE_TOKEN: ${{ secrets.WARDEN_SERVICE_TOKEN }}
         with:
           mode: analyze
           base-config-path: .warden-org/warden.toml
@@ -57,6 +57,12 @@ jobs:
       - name: Report
         if: ${{ always() && steps.analyze.outputs.findings-file != '' && steps.app-token.outcome == 'success' }}
         uses: getsentry/warden@d8dcafd890163a0d6fa9b6601f8922cecc879e04 # v0
+        env:
+          WARDEN_OPENROUTER_API_KEY: ${{ secrets.WARDEN_OPENROUTER_API_KEY }}
+          WARDEN_MODEL: ${{ secrets.WARDEN_MODEL }}
+          WARDEN_SENTRY_DSN: ${{ secrets.WARDEN_SENTRY_DSN }}
+          WARDEN_SERVICE_URL: ${{ vars.WARDEN_SERVICE_URL }}
+          WARDEN_SERVICE_TOKEN: ${{ secrets.WARDEN_SERVICE_TOKEN }}
         with:
           mode: report
           findings-file: ${{ steps.analyze.outputs.findings-file }}
