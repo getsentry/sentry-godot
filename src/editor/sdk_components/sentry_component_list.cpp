@@ -1,4 +1,4 @@
-#include "component_list.h"
+#include "sentry_component_list.h"
 
 #ifdef TOOLS_ENABLED
 

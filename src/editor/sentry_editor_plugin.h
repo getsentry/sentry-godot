@@ -2,7 +2,7 @@
 
 #ifdef TOOLS_ENABLED
 
-#include "editor/sdk_components/component_manager.h"
+#include "editor/sdk_components/sentry_component_manager.h"
 
 #include <godot_cpp/classes/editor_export_plugin.hpp>
 #include <godot_cpp/classes/editor_plugin.hpp>

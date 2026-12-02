@@ -3,7 +3,7 @@
 #ifdef TOOLS_ENABLED
 
 #include "editor/sdk_components/component_index.h"
-#include "editor/sdk_components/component_installer.h"
+#include "editor/sdk_components/sentry_component_installer.h"
 
 #include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/label.hpp>

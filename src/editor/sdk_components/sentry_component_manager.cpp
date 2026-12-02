@@ -1,4 +1,4 @@
-#include "component_manager.h"
+#include "sentry_component_manager.h"
 
 #ifdef TOOLS_ENABLED
 

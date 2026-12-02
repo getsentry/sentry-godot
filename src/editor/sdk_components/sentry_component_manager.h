@@ -2,8 +2,8 @@
 
 #ifdef TOOLS_ENABLED
 
-#include "editor/sdk_components/component_installer.h"
-#include "editor/sdk_components/component_list.h"
+#include "editor/sdk_components/sentry_component_installer.h"
+#include "editor/sdk_components/sentry_component_list.h"
 
 #include <godot_cpp/classes/accept_dialog.hpp>
 #include <godot_cpp/classes/button.hpp>
