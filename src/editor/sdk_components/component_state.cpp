@@ -50,25 +50,6 @@ String get_record_path(const String &p_id) {
 	return String(COMPONENTS_DIR).path_join(p_id + String(".json"));
 }
 
-String get_file_list_path(const String &p_id) {
-	return String(COMPONENTS_DIR).path_join(vformat("%s.files", p_id));
-}
-
-PackedStringArray get_installed_files(const String &p_id) {
-	const String list = "res://" + get_file_list_path(p_id);
-	if (!FileAccess::file_exists(list)) {
-		return PackedStringArray();
-	}
-	PackedStringArray files;
-	for (const String &line : FileAccess::get_file_as_string(list).split("\n", false)) {
-		const String file = line.strip_edges();
-		if (file.begins_with("addons/sentry/") && !file.contains("..")) {
-			files.push_back(file);
-		}
-	}
-	return files;
-}
-
 ComponentState get_state(const Component &p_component) {
 	const String installed_version = get_installed_version(p_component.id);
 	if (installed_version.is_empty()) {

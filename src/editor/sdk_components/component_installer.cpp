@@ -10,6 +10,7 @@
 #include <godot_cpp/classes/editor_interface.hpp>
 #include <godot_cpp/classes/editor_paths.hpp>
 #include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/worker_thread_pool.hpp>
@@ -55,20 +56,21 @@ bool _delete_file(const String &p_path) {
 	return true;
 }
 
-// Deletes the stamp, the files and the file list of an installed component.
-String _remove_installed_files(const String &p_id) {
-	// The id becomes part of the stamp and list paths.
+// Deletes the files of an installed component, then its record.
+String _remove_installed_component(const String &p_id) {
+	// The id becomes part of the record path.
 	if (!p_id.is_valid_filename() || p_id.contains("..")) {
 		return vformat("Invalid component id \"%s\".", p_id);
 	}
 
-	// The stamp goes first, so a failed removal does not look installed.
-	PackedStringArray paths = { "res://" + editor::sdk_components::get_record_path(p_id) };
 	// The installed version may ship different files than the one in the index.
-	for (const String &file : editor::sdk_components::get_installed_files(p_id)) {
+	PackedStringArray paths;
+	const Component component = editor::sdk_components::get_installed_component(p_id);
+	for (const String &file : component.files) {
 		paths.push_back("res://" + file);
 	}
-	paths.push_back("res://" + editor::sdk_components::get_file_list_path(p_id));
+	// The record goes last, so a failed removal can be repeated.
+	paths.push_back("res://" + editor::sdk_components::get_record_path(p_id));
 
 	for (const String &path : paths) {
 		if (!_delete_file(path)) {
@@ -190,11 +192,11 @@ String SentryComponentInstallJob::_extract_download() const {
 		return "Cannot open the downloaded archive.";
 	}
 
-	const String stamp = editor::sdk_components::get_record_path(_component.id);
-	const String file_list = editor::sdk_components::get_file_list_path(_component.id);
+	const String record = editor::sdk_components::get_record_path(_component.id);
 	const PackedStringArray entries = zip->get_files();
 	for (const String &entry : entries) {
-		if (entry != stamp && entry != file_list && !_component.files.has(entry)) {
+		const bool is_component_file = _component.files.has(entry) && editor::sdk_components::is_addon_path(entry);
+		if (entry != record && !is_component_file) {
 			return vformat("Archive has an unexpected entry \"%s\".", entry);
 		}
 	}
@@ -203,25 +205,26 @@ String SentryComponentInstallJob::_extract_download() const {
 			return vformat("Archive is missing \"%s\".", file);
 		}
 	}
-	const PackedByteArray stamp_data = entries.has(stamp)
-			? zip->read_file(stamp)
+
+	// The record must describe the component the index asks for.
+	const PackedByteArray record_data = entries.has(record)
+			? zip->read_file(record)
 			: PackedByteArray();
-	if (stamp_data.get_string_from_utf8().strip_edges() != _component.version) {
-		return vformat("Archive is not version %s.", _component.version);
+	const Variant parsed = JSON::parse_string(record_data.get_string_from_utf8());
+	const Component recorded = parsed.get_type() == Variant::DICTIONARY
+			? Component::from_json(parsed)
+			: Component();
+	bool record_matches = recorded.id == _component.id &&
+			recorded.version == _component.version &&
+			recorded.files.size() == _component.files.size();
+	for (int i = 0; record_matches && i < recorded.files.size(); i++) {
+		record_matches = _component.files.has(recorded.files[i]);
 	}
-	const PackedByteArray file_list_data = entries.has(file_list)
-			? zip->read_file(file_list)
-			: PackedByteArray();
-	const PackedStringArray listed = file_list_data.get_string_from_utf8().split("\n", false);
-	bool list_matches = listed.size() == _component.files.size();
-	for (int i = 0; list_matches && i < listed.size(); i++) {
-		list_matches = _component.files.has(listed[i].strip_edges());
-	}
-	if (!list_matches) {
-		return "Archive file list does not match the component index.";
+	if (!record_matches) {
+		return "Archive record does not match the component index.";
 	}
 
-	const String remove_error = _remove_installed_files(_component.id);
+	const String remove_error = _remove_installed_component(_component.id);
 	if (!remove_error.is_empty()) {
 		return remove_error;
 	}
@@ -238,13 +241,8 @@ String SentryComponentInstallJob::_extract_download() const {
 		}
 	}
 
-	// Write the file list, so the future update can clean it up.
-	const String error = _write_file("res://" + file_list, file_list_data);
-	if (!error.is_empty()) {
-		return error;
-	}
-	// The stamp is written last, so a failed install does not look installed.
-	return _write_file("res://" + stamp, stamp_data);
+	// The record is written last, so a failed install does not look installed.
+	return _write_file("res://" + record, record_data);
 }
 
 void SentryComponentInstallJob::_process(double p_delta) {
@@ -331,7 +329,7 @@ void SentryComponentInstaller::remove(const String &p_id) {
 	_errors.erase(p_id);
 	_failed_urls.erase(p_id);
 
-	const String error = _remove_installed_files(p_id);
+	const String error = _remove_installed_component(p_id);
 	if (!error.is_empty()) {
 		_errors[p_id] = error;
 	}
