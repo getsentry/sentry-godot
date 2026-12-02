@@ -195,6 +195,10 @@ String SentryComponentInstallJob::_extract_download() const {
 	const String record = editor::sdk_components::get_record_path(_component.id);
 	const PackedStringArray entries = zip->get_files();
 	for (const String &entry : entries) {
+		// Directory entries are not extracted.
+		if (entry.ends_with("/")) {
+			continue;
+		}
 		const bool is_component_file = _component.files.has(entry) && editor::sdk_components::is_addon_path(entry);
 		if (entry != record && !is_component_file) {
 			return vformat("Archive has an unexpected entry \"%s\".", entry);
