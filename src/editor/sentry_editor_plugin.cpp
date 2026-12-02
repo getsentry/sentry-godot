@@ -13,7 +13,10 @@
 
 #include <godot_cpp/classes/editor_command_palette.hpp>
 #include <godot_cpp/classes/editor_interface.hpp>
+#include <godot_cpp/classes/h_box_container.hpp>
+#include <godot_cpp/classes/label.hpp>
 #include <godot_cpp/classes/popup_menu.hpp>
+#include <godot_cpp/classes/v_box_container.hpp>
 
 namespace {
 
@@ -42,6 +45,8 @@ void SentryEditorPlugin::_remove_components_ui() {
 		_components_dialog->queue_free();
 		_components_dialog = nullptr;
 		_component_list = nullptr;
+		_choose_archive_dialog = nullptr;
+		_archive_error_dialog = nullptr;
 	}
 	if (_component_installer) {
 		_component_installer->queue_free();
@@ -60,13 +65,60 @@ void SentryEditorPlugin::_show_components_dialog() {
 		_components_dialog = memnew(AcceptDialog);
 		_components_dialog->set_title("Sentry Components");
 		_components_dialog->set_ok_button_text("Close");
-		_components_dialog->add_child(_component_list);
+
+		Button *archive_button = memnew(Button);
+		archive_button->set_text("Install from File...");
+		archive_button->set_tooltip_text("Install a component from an archive downloaded in the browser.");
+		archive_button->set_h_size_flags(Control::SIZE_EXPAND | Control::SIZE_SHRINK_END);
+		archive_button->connect("pressed", callable_mp(this, &SentryEditorPlugin::_show_archive_dialog));
+
+		HBoxContainer *toolbar = memnew(HBoxContainer);
+		toolbar->add_child(archive_button);
+
+		Label *section_label = memnew(Label);
+		section_label->set_text("SDK Components");
+		section_label->add_theme_font_override("font",
+				EditorInterface::get_singleton()->get_base_control()->get_theme_font("bold", "EditorFonts"));
+
+		_component_list->set_v_size_flags(Control::SIZE_EXPAND_FILL);
+
+		VBoxContainer *content = memnew(VBoxContainer);
+		content->add_child(toolbar);
+		content->add_child(section_label);
+		content->add_child(_component_list);
+		_components_dialog->add_child(content);
 		EditorInterface::get_singleton()->get_base_control()->add_child(_components_dialog);
+
+		_choose_archive_dialog = memnew(EditorFileDialog);
+		_choose_archive_dialog->set_access(EditorFileDialog::ACCESS_FILESYSTEM);
+		_choose_archive_dialog->set_file_mode(EditorFileDialog::FILE_MODE_OPEN_FILE);
+		_choose_archive_dialog->add_filter("*.zip", "Sentry SDK component archive");
+		_components_dialog->add_child(_choose_archive_dialog);
+		_choose_archive_dialog->connect("file_selected", callable_mp(this, &SentryEditorPlugin::_on_archive_selected));
+
+		_archive_error_dialog = memnew(AcceptDialog);
+		_archive_error_dialog->set_title("Sentry Components");
+		_components_dialog->add_child(_archive_error_dialog);
 	}
 
 	_component_list->refresh();
 	const float scale = EditorInterface::get_singleton()->get_editor_scale();
 	_components_dialog->popup_centered_clamped(Vector2i(640, 480) * scale, 0.8);
+}
+
+void SentryEditorPlugin::_show_archive_dialog() {
+	const float scale = EditorInterface::get_singleton()->get_editor_scale();
+	_choose_archive_dialog->popup_centered_clamped(Vector2i(800, 600) * scale, 0.8);
+}
+
+void SentryEditorPlugin::_on_archive_selected(const String &p_path) {
+	const String error = _component_installer->install_from_archive(p_path);
+	if (!error.is_empty()) {
+		_archive_error_dialog->set_text(error);
+		// Without this, the dialog opens at its previous size instead of fitting the text.
+		_archive_error_dialog->reset_size();
+		_archive_error_dialog->popup_centered();
+	}
 }
 
 void SentryEditorPlugin::_warn_about_components() {

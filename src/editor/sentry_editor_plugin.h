@@ -7,6 +7,7 @@
 
 #include <godot_cpp/classes/accept_dialog.hpp>
 #include <godot_cpp/classes/editor_export_plugin.hpp>
+#include <godot_cpp/classes/editor_file_dialog.hpp>
 #include <godot_cpp/classes/editor_plugin.hpp>
 
 using namespace godot;
@@ -25,10 +26,14 @@ private:
 	SentryComponentInstaller *_component_installer = nullptr;
 	AcceptDialog *_components_dialog = nullptr;
 	SentryComponentList *_component_list = nullptr;
+	EditorFileDialog *_choose_archive_dialog = nullptr;
+	AcceptDialog *_archive_error_dialog = nullptr;
 
 	void _add_components_ui();
 	void _remove_components_ui();
 	void _show_components_dialog();
+	void _show_archive_dialog();
+	void _on_archive_selected(const String &p_path);
 	void _warn_about_components();
 
 protected:

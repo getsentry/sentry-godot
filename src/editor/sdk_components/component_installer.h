@@ -12,8 +12,31 @@
 
 using namespace godot;
 
+namespace editor::sdk_components {
+
+// Returns the record a component archive ships, which tells what it installs,
+// or a component with an empty id if the file is not a component archive.
+Component read_archive_record(const String &p_archive_path);
+
+// Checks the size and checksum of a component archive against the index.
+// Returns an error message, or empty if the archive matches.
+String verify_archive(const Component &p_component, const String &p_archive_path);
+
+// Installs a component from its archive, replacing an installed version.
+// Rejects an archive whose contents differ from what the index lists.
+// Does not check the checksum: call verify_archive() first.
+// Returns an error message, or empty on success.
+String extract_archive(const Component &p_component, const String &p_archive_path);
+
+// Deletes the files of an installed component, then its record.
+// Returns an error message, or empty on success.
+String remove_installed_component(const String &p_id);
+
+} // namespace editor::sdk_components
+
 // Downloads, verifies and extracts one SDK component.
-// Changes nothing in the project until the download is verified;
+// Given an archive, it installs from that file instead of downloading.
+// Changes nothing in the project until the archive is verified;
 // leaving the scene tree aborts the job.
 class SentryComponentInstallJob : public Node {
 	GDCLASS(SentryComponentInstallJob, Node);
@@ -30,7 +53,9 @@ public:
 private:
 	HTTPRequest *_request = nullptr;
 	editor::sdk_components::Component _component;
-	String _download_path;
+	String _archive_path;
+	// Set for an archive the job downloaded itself.
+	bool _delete_archive_when_done = false;
 	int64_t _task_id = -1;
 	String _task_error;
 
@@ -39,13 +64,13 @@ private:
 	std::atomic<Phase> _phase{ Phase::DOWNLOADING };
 
 	void _start();
+	void _start_install();
+	void _clean_up_archive();
 	void _abort();
 	void _finish(const String &p_error);
 	void _on_request_completed(int p_result, int p_response_code, const PackedStringArray &p_headers, const PackedByteArray &p_body);
 
-	void _install_download();
-	String _verify_download() const;
-	String _extract_download() const;
+	void _run_install_task();
 
 protected:
 	static void _bind_methods();
@@ -56,6 +81,9 @@ public:
 
 	void set_component(const editor::sdk_components::Component &p_component) { _component = p_component; }
 	const editor::sdk_components::Component &get_component() const { return _component; }
+
+	// Installs from a file on disk instead of downloading. Set before the job enters the tree.
+	void set_archive(const String &p_archive_path) { _archive_path = p_archive_path; }
 
 	Phase get_phase() const { return _phase.load(); }
 	// From 0 to 1.
@@ -72,10 +100,11 @@ class SentryComponentInstaller : public Node {
 	GDCLASS(SentryComponentInstaller, Node);
 
 private:
-	HashMap<String, SentryComponentInstallJob *> _jobs; // Componend ID => Job
+	HashMap<String, SentryComponentInstallJob *> _jobs; // Component ID => Job
 	HashMap<String, String> _errors; // Component ID => errors
 	HashMap<String, String> _failed_urls; // Component ID => URLs
 
+	void _start_job(const editor::sdk_components::Component &p_component, const String &p_archive_path);
 	void _on_job_finished(const String &p_id, const String &p_error);
 	void _component_changed(const String &p_id);
 
@@ -83,8 +112,11 @@ protected:
 	static void _bind_methods();
 
 public:
-	// Installs the component, replacing an installed version.
-	void install(const String &p_id);
+	// Downloads and installs the component, replacing an installed version.
+	void download_and_install(const String &p_id);
+	// Installs the component from a local ZIP archive.
+	// Returns an error if the archive is not a component this SDK expects.
+	String install_from_archive(const String &p_archive_path);
 	void cancel(const String &p_id);
 	void remove(const String &p_id);
 

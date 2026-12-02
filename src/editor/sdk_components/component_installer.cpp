@@ -56,28 +56,15 @@ bool _delete_file(const String &p_path) {
 	return true;
 }
 
-// Deletes the files of an installed component, then its record.
-String _remove_installed_component(const String &p_id) {
-	// The id becomes part of the record path.
-	if (!p_id.is_valid_filename() || p_id.contains("..")) {
-		return vformat("Invalid component id \"%s\".", p_id);
+// Returns a component with an empty id if the data is not a record.
+Component _parse_record(const PackedByteArray &p_data) {
+	if (p_data.is_empty()) {
+		return Component();
 	}
-
-	// The installed version may ship different files than the one in the index.
-	PackedStringArray paths;
-	const Component component = editor::sdk_components::get_installed_component(p_id);
-	for (const String &file : component.files) {
-		paths.push_back("res://" + file);
-	}
-	// The record goes last, so a failed removal can be repeated.
-	paths.push_back("res://" + editor::sdk_components::get_record_path(p_id));
-
-	for (const String &path : paths) {
-		if (!_delete_file(path)) {
-			return vformat("Cannot remove \"%s\".", path);
-		}
-	}
-	return String();
+	const Variant parsed = JSON::parse_string(p_data.get_string_from_utf8());
+	return parsed.get_type() == Variant::DICTIONARY
+			? Component::from_json(parsed)
+			: Component();
 }
 
 void _rescan_filesystem() {
@@ -89,13 +76,143 @@ void _rescan_filesystem() {
 
 } // unnamed namespace
 
+namespace editor::sdk_components {
+
+Component read_archive_record(const String &p_archive_path) {
+	Ref<ZIPReader> zip;
+	zip.instantiate();
+	if (zip->open(p_archive_path) != OK) {
+		return Component();
+	}
+	for (const String &entry : zip->get_files()) {
+		const String id = entry.get_file().get_basename();
+		if (entry != get_record_path(id)) {
+			continue;
+		}
+		const Component recorded = _parse_record(zip->read_file(entry));
+		if (recorded.id == id) {
+			return recorded;
+		}
+	}
+	return Component();
+}
+
+String verify_archive(const Component &p_component, const String &p_archive_path) {
+	Ref<FileAccess> file = FileAccess::open(p_archive_path, FileAccess::READ);
+	if (file.is_null()) {
+		return "Cannot read the archive.";
+	}
+	const int64_t length = file->get_length();
+	file.unref();
+	if (length != p_component.size) {
+		return vformat("Archive is %d bytes, expected %d.", length, p_component.size);
+	}
+	if (FileAccess::get_sha256(p_archive_path) != p_component.sha256.to_lower()) {
+		return "Archive checksum does not match.";
+	}
+	return String();
+}
+
+String extract_archive(const Component &p_component, const String &p_archive_path) {
+	Ref<ZIPReader> zip;
+	zip.instantiate();
+
+	if (zip->open(p_archive_path) != OK) {
+		return "Cannot open the archive.";
+	}
+
+	const String record = get_record_path(p_component.id);
+	const PackedStringArray entries = zip->get_files();
+	for (const String &entry : entries) {
+		// Directory entries are not extracted.
+		if (entry.ends_with("/")) {
+			continue;
+		}
+		const bool is_component_file = p_component.files.has(entry) && is_addon_path(entry);
+		if (entry != record && !is_component_file) {
+			return vformat("Archive has an unexpected entry \"%s\".", entry);
+		}
+	}
+	for (const String &file : p_component.files) {
+		if (!entries.has(file)) {
+			return vformat("Archive is missing \"%s\".", file);
+		}
+	}
+
+	// The record must describe the component the index asks for.
+	const PackedByteArray record_data = entries.has(record)
+			? zip->read_file(record)
+			: PackedByteArray();
+	const Component recorded = _parse_record(record_data);
+	bool record_matches = recorded.id == p_component.id &&
+			recorded.version == p_component.version &&
+			recorded.files.size() == p_component.files.size();
+	for (int i = 0; record_matches && i < recorded.files.size(); i++) {
+		record_matches = p_component.files.has(recorded.files[i]);
+	}
+	if (!record_matches) {
+		return "Archive record does not match the component index.";
+	}
+
+	const String remove_error = remove_installed_component(p_component.id);
+	if (!remove_error.is_empty()) {
+		return remove_error;
+	}
+
+	for (const String &file : p_component.files) {
+		const String path = "res://" + file;
+		const PackedByteArray data = zip->read_file(file);
+		const String error = _write_file(path, data);
+		if (!error.is_empty()) {
+			return error;
+		}
+		if (p_component.kind != "symbols" && _is_elf(data)) {
+			sentry::util::ensure_unix_executable(ProjectSettings::get_singleton()->globalize_path(path));
+		}
+	}
+
+	// The record is written last, so a failed install does not look installed.
+	return _write_file("res://" + record, record_data);
+}
+
+String remove_installed_component(const String &p_id) {
+	// The id becomes part of the record path.
+	if (!p_id.is_valid_filename() || p_id.contains("..")) {
+		return vformat("Invalid component id \"%s\".", p_id);
+	}
+
+	// The installed version may ship different files than the one in the index.
+	PackedStringArray paths;
+	const Component component = get_installed_component(p_id);
+	for (const String &file : component.files) {
+		paths.push_back("res://" + file);
+	}
+	// The record goes last, so a failed removal can be repeated.
+	paths.push_back("res://" + get_record_path(p_id));
+
+	for (const String &path : paths) {
+		if (!_delete_file(path)) {
+			return vformat("Cannot remove \"%s\".", path);
+		}
+	}
+	return String();
+}
+
+} // namespace editor::sdk_components
+
 // *** SentryComponentInstallJob
 
 void SentryComponentInstallJob::_start() {
+	if (!_archive_path.is_empty()) {
+		_start_install();
+		return;
+	}
+
 	const String downloads_dir = EditorInterface::get_singleton()->get_editor_paths()->get_cache_dir().path_join("sentry");
 	// The process id keeps editors that install the same component at once apart.
-	_download_path = downloads_dir.path_join(
+	_archive_path = downloads_dir.path_join(
 			vformat("%s-%s.%d.zip.part", _component.id, _component.version, OS::get_singleton()->get_process_id()));
+	_delete_archive_when_done = true;
 	if (DirAccess::make_dir_recursive_absolute(downloads_dir) != OK) {
 		_finish(vformat("Failed to create the download directory \"%s\".", downloads_dir));
 		return;
@@ -103,7 +220,7 @@ void SentryComponentInstallJob::_start() {
 
 	_request = memnew(HTTPRequest);
 	_request->set_use_threads(true);
-	_request->set_download_file(_download_path);
+	_request->set_download_file(_archive_path);
 	add_child(_request);
 	_request->connect("request_completed", callable_mp(this, &SentryComponentInstallJob::_on_request_completed));
 
@@ -124,13 +241,19 @@ void SentryComponentInstallJob::_abort() {
 	} else if (_request) {
 		_request->cancel_request();
 	}
-	DirAccess::remove_absolute(_download_path);
+	_clean_up_archive();
 	_phase.store(Phase::FINISHED);
+}
+
+void SentryComponentInstallJob::_clean_up_archive() {
+	if (_delete_archive_when_done) {
+		DirAccess::remove_absolute(_archive_path);
+	}
 }
 
 void SentryComponentInstallJob::_finish(const String &p_error) {
 	set_process(false);
-	DirAccess::remove_absolute(_download_path);
+	_clean_up_archive();
 	_phase.store(Phase::FINISHED);
 	emit_signal("finished", _component.id, p_error);
 }
@@ -149,14 +272,18 @@ void SentryComponentInstallJob::_on_request_completed(int p_result, int p_respon
 		return;
 	}
 
+	_start_install();
+}
+
+void SentryComponentInstallJob::_start_install() {
 	_phase.store(Phase::VERIFYING);
 	_task_id = WorkerThreadPool::get_singleton()->add_task(
-			callable_mp(this, &SentryComponentInstallJob::_install_download), false, "Sentry: install component");
+			callable_mp(this, &SentryComponentInstallJob::_run_install_task), false, "Sentry: install component");
 	set_process(true);
 }
 
-void SentryComponentInstallJob::_install_download() {
-	_task_error = _verify_download();
+void SentryComponentInstallJob::_run_install_task() {
+	_task_error = editor::sdk_components::verify_archive(_component, _archive_path);
 	if (!_task_error.is_empty()) {
 		return;
 	}
@@ -165,88 +292,7 @@ void SentryComponentInstallJob::_install_download() {
 	if (!_phase.compare_exchange_strong(expected, Phase::INSTALLING)) {
 		return;
 	}
-	_task_error = _extract_download();
-}
-
-String SentryComponentInstallJob::_verify_download() const {
-	Ref<FileAccess> file = FileAccess::open(_download_path, FileAccess::READ);
-	if (file.is_null()) {
-		return "Cannot read the download.";
-	}
-	const int64_t length = file->get_length();
-	file.unref();
-	if (length != _component.size) {
-		return vformat("Download is %d bytes, expected %d.", length, _component.size);
-	}
-	if (FileAccess::get_sha256(_download_path) != _component.sha256.to_lower()) {
-		return "Download checksum does not match.";
-	}
-	return String();
-}
-
-String SentryComponentInstallJob::_extract_download() const {
-	Ref<ZIPReader> zip;
-	zip.instantiate();
-
-	if (zip->open(_download_path) != OK) {
-		return "Cannot open the downloaded archive.";
-	}
-
-	const String record = editor::sdk_components::get_record_path(_component.id);
-	const PackedStringArray entries = zip->get_files();
-	for (const String &entry : entries) {
-		// Directory entries are not extracted.
-		if (entry.ends_with("/")) {
-			continue;
-		}
-		const bool is_component_file = _component.files.has(entry) && editor::sdk_components::is_addon_path(entry);
-		if (entry != record && !is_component_file) {
-			return vformat("Archive has an unexpected entry \"%s\".", entry);
-		}
-	}
-	for (const String &file : _component.files) {
-		if (!entries.has(file)) {
-			return vformat("Archive is missing \"%s\".", file);
-		}
-	}
-
-	// The record must describe the component the index asks for.
-	const PackedByteArray record_data = entries.has(record)
-			? zip->read_file(record)
-			: PackedByteArray();
-	const Variant parsed = JSON::parse_string(record_data.get_string_from_utf8());
-	const Component recorded = parsed.get_type() == Variant::DICTIONARY
-			? Component::from_json(parsed)
-			: Component();
-	bool record_matches = recorded.id == _component.id &&
-			recorded.version == _component.version &&
-			recorded.files.size() == _component.files.size();
-	for (int i = 0; record_matches && i < recorded.files.size(); i++) {
-		record_matches = _component.files.has(recorded.files[i]);
-	}
-	if (!record_matches) {
-		return "Archive record does not match the component index.";
-	}
-
-	const String remove_error = _remove_installed_component(_component.id);
-	if (!remove_error.is_empty()) {
-		return remove_error;
-	}
-
-	for (const String &file : _component.files) {
-		const String path = "res://" + file;
-		const PackedByteArray data = zip->read_file(file);
-		const String error = _write_file(path, data);
-		if (!error.is_empty()) {
-			return error;
-		}
-		if (_component.kind != "symbols" && _is_elf(data)) {
-			sentry::util::ensure_unix_executable(ProjectSettings::get_singleton()->globalize_path(path));
-		}
-	}
-
-	// The record is written last, so a failed install does not look installed.
-	return _write_file("res://" + record, record_data);
+	_task_error = editor::sdk_components::extract_archive(_component, _archive_path);
 }
 
 void SentryComponentInstallJob::_process(double p_delta) {
@@ -298,7 +344,7 @@ void SentryComponentInstallJob::_bind_methods() {
 
 // *** SentryComponentInstaller
 
-void SentryComponentInstaller::install(const String &p_id) {
+void SentryComponentInstaller::download_and_install(const String &p_id) {
 	if (_jobs.has(p_id)) {
 		return;
 	}
@@ -306,16 +352,43 @@ void SentryComponentInstaller::install(const String &p_id) {
 	const Component *component = index.find_by_id(p_id);
 	ERR_FAIL_NULL_MSG(component, vformat("Sentry: Unknown component \"%s\".", p_id));
 
-	_errors.erase(p_id);
-	_failed_urls.erase(p_id);
+	_start_job(*component, String());
+}
+
+String SentryComponentInstaller::install_from_archive(const String &p_archive_path) {
+	const Component recorded = editor::sdk_components::read_archive_record(p_archive_path);
+	if (recorded.id.is_empty()) {
+		return "The file is not a Sentry SDK component archive.";
+	}
+	const ComponentIndex index = ComponentIndex::load();
+	const Component *component = index.find_by_id(recorded.id);
+	if (!component) {
+		return vformat("This SDK has no component \"%s\".", recorded.id);
+	}
+	if (recorded.version != component->version) {
+		return vformat("The archive holds version %s of \"%s\", but this SDK requires %s.",
+				recorded.version, component->title, component->version);
+	}
+	if (_jobs.has(recorded.id)) {
+		return vformat("\"%s\" is already being installed.", component->title);
+	}
+
+	_start_job(*component, p_archive_path);
+	return String();
+}
+
+void SentryComponentInstaller::_start_job(const Component &p_component, const String &p_archive_path) {
+	_errors.erase(p_component.id);
+	_failed_urls.erase(p_component.id);
 
 	SentryComponentInstallJob *job = memnew(SentryComponentInstallJob);
-	job->set_component(*component);
+	job->set_component(p_component);
+	job->set_archive(p_archive_path);
 	job->connect("finished", callable_mp(this, &SentryComponentInstaller::_on_job_finished));
-	_jobs[p_id] = job;
+	_jobs[p_component.id] = job;
 	add_child(job);
 
-	_component_changed(p_id);
+	_component_changed(p_component.id);
 }
 
 void SentryComponentInstaller::cancel(const String &p_id) {
@@ -333,7 +406,7 @@ void SentryComponentInstaller::remove(const String &p_id) {
 	_errors.erase(p_id);
 	_failed_urls.erase(p_id);
 
-	const String error = _remove_installed_component(p_id);
+	const String error = editor::sdk_components::remove_installed_component(p_id);
 	if (!error.is_empty()) {
 		_errors[p_id] = error;
 	}

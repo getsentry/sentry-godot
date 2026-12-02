@@ -167,7 +167,7 @@ void SentryComponentList::_on_action_pressed(const String &p_id) {
 		} else if (get_state(card.component) == ComponentState::INSTALLED) {
 			_installer->remove(p_id);
 		} else {
-			_installer->install(p_id);
+			_installer->download_and_install(p_id);
 		}
 		return;
 	}
