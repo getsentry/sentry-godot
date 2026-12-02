@@ -3,6 +3,7 @@
 #ifdef TOOLS_ENABLED
 
 #include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/resource_uid.hpp>
 
@@ -16,12 +17,33 @@ constexpr const char *COMPONENTS_DIR = "res://addons/sentry/components";
 
 namespace editor::sdk_components {
 
-String get_installed_version(const String &p_id) {
-	const String stamp = String(COMPONENTS_DIR).path_join(vformat("%s.version", p_id));
-	if (!FileAccess::file_exists(stamp)) {
-		return String();
+Component get_installed_component(const String &p_id) {
+	const String installed_record = String(COMPONENTS_DIR).path_join(p_id + String(".json"));
+	if (!FileAccess::file_exists(installed_record)) {
+		return Component();
 	}
-	return FileAccess::get_file_as_string(stamp).strip_edges();
+	const Variant parsed = JSON::parse_string(
+			FileAccess::get_file_as_string(installed_record));
+	if (parsed.get_type() != Variant::DICTIONARY) {
+		return Component();
+	}
+	Component component = Component::from_json(parsed);
+	if (component.id != p_id) {
+		return Component();
+	}
+
+	PackedStringArray files;
+	for (const String &file : component.files) {
+		if (is_addon_path(file)) {
+			files.push_back(file);
+		}
+	}
+	component.files = files;
+	return component;
+}
+
+String get_installed_version(const String &p_id) {
+	return get_installed_component(p_id).version;
 }
 
 ComponentState get_state(const Component &p_component) {

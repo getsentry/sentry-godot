@@ -3,6 +3,7 @@
 #ifdef TOOLS_ENABLED
 
 #include <godot_cpp/templates/vector.hpp>
+#include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 
@@ -25,6 +26,9 @@ struct Component {
 	godot::String sha256;
 	// Project-relative paths of the component files.
 	godot::PackedStringArray files;
+
+	// Reads a component from parsed JSON: an index entry or an installed record.
+	static Component from_json(const godot::Dictionary &p_parsed_json);
 };
 
 // Component definitions loaded from the addon's addons/sentry/components/index.json.

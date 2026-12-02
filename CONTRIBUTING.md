@@ -455,9 +455,9 @@ The integration-test script does not start or stop the emulator.
 
 The addon package contains no executables or debug files. `scripts/package.sh` packages them as components, one release asset per component, named `sentry-godot-<component>-<version>.zip`. Components are defined in `packaging/components.yaml`; to add one, add an entry there.
 
-Component zips hold project-relative paths, so unzipping one into the project folder installs it. Each zip also adds a stamp with its version at `addons/sentry/components/<component>.version`, and the list of its files at `addons/sentry/components/<component>.files`, which tells a later update or removal what to delete. The addon package lists the components in `addons/sentry/components/index.json`. This index is generated during packaging and tells the SDK which components and versions to expect.
+Component zips hold project-relative paths, so unzipping one into the project folder installs it. Each zip also adds a record of what it installs at `addons/sentry/components/<component>.json`: the component's version, and its files, which tells a later update or removal what to delete. The addon package lists the components in `addons/sentry/components/index.json`. This index is generated during packaging and tells the SDK which components and versions to expect.
 
-The export and editor runs compare stamps with the index and report missing or outdated components. A development tree has no index, so the SDK only checks that the files exist.
+The export and editor runs compare records with the index and report missing or outdated components. A development tree has no index, so the SDK only checks that the files exist.
 
 ## Releasing
 

@@ -17,8 +17,8 @@ built addon (addons/sentry/):
                                        unzipped over a project to install it
 
 The addon zip lists the components in addons/sentry/components/index.json; each
-component zip holds a stamp, addons/sentry/components/<component>.version, and
-the list of its files, addons/sentry/components/<component>.files.
+component zip holds a record of what it installs,
+addons/sentry/components/<component>.json.
 Optional components with no files in the tree are skipped, such as the crash
 reporter when not downloaded (see scripts/download-crash-reporter.sh).
 
@@ -33,7 +33,7 @@ EOF
     exit "$1"
 }
 
-# Holds the index, component stamps and file lists. Godot ignores it, so it is never exported.
+# Holds the index and the component records. Godot ignores it, so it is never exported.
 COMPONENTS_DIR="addons/sentry/components"
 
 RELEASE_REPO_URL="https://github.com/getsentry/sentry-godot"
@@ -103,12 +103,14 @@ sha256() {
 
 # Usage: package_component <meta>
 #   meta  the component's entry from $COMPONENTS_FILE, as JSON
-# Writes <name>-<id>-<version>.zip with the files, their list and the stamp, and appends
+# Writes <name>-<id>-<version>.zip with the files and the record, and appends
 # the component's index entry to INDEX_ENTRIES.
 package_component() {
     local meta="$1"
     local id required version_file pattern patterns=()
     id="$(jq -r '.id' <<< "$meta")"
+    # The record is named after the id, and index.json is taken.
+    [[ "$id" != "index" ]] || abort "component id \"index\" is reserved"
     required="$(jq -r '.required // false' <<< "$meta")"
     version_file="$(jq -r '.version_file // empty' <<< "$meta")"
     while IFS= read -r pattern; do
@@ -134,21 +136,11 @@ package_component() {
         return
     fi
 
-    printf '%s\n' "$version" > "$WORK/$id.version"
-    stage_file "$zipfile" "$WORK/$id.version" "$COMPONENTS_DIR/$id.version"
-    # Installed alongside the files, the list tells a later update or removal what to delete.
-    stage_file "$zipfile" "$WORK/$id.files" "$COMPONENTS_DIR/$id.files"
-
-    # GitHub release asset URLs encode '+' in the build metadata.
-    local url="$RELEASE_REPO_URL/releases/download/${VERSION%%+*}/${asset//+/%2B}"
-
-    # Write the component's entry for index.json.
+    # The record says what the zip installs: its version, and the files a later
+    # update or removal has to delete.
     jq -n \
         --argjson meta "$meta" \
         --arg version "$version" \
-        --arg url "$url" \
-        --argjson size "$(wc -c < "$zipfile")" \
-        --arg sha256 "$(sha256 "$zipfile")" \
         --rawfile files "$WORK/$id.files" \
         '{
             id: $meta.id,
@@ -156,13 +148,32 @@ package_component() {
             description: $meta.description,
             kind: $meta.kind,
             version: $version,
+            files: ($files | split("\n") | map(select(. != "")))
+        }' > "$WORK/$id.record.json"
+    stage_file "$zipfile" "$WORK/$id.record.json" "$COMPONENTS_DIR/$id.json"
+
+    # GitHub release asset URLs encode '+' in the build metadata.
+    local url="$RELEASE_REPO_URL/releases/download/${VERSION%%+*}/${asset//+/%2B}"
+
+    # Write the component's entry for index.json: the record plus how to download it.
+    jq \
+        --argjson meta "$meta" \
+        --arg url "$url" \
+        --argjson size "$(wc -c < "$zipfile")" \
+        --arg sha256 "$(sha256 "$zipfile")" \
+        '{
+            id,
+            title,
+            description,
+            kind,
+            version,
             required: ($meta.required // false),
             url: $url,
             size: $size,
             sha256: $sha256,
-            files: ($files | split("\n") | map(select(. != "")))
-        }' > "$WORK/$id.json"
-    INDEX_ENTRIES+=("$WORK/$id.json")
+            files
+        }' "$WORK/$id.record.json" > "$WORK/$id.index.json"
+    INDEX_ENTRIES+=("$WORK/$id.index.json")
 
     echo "Wrote $zipfile"
 }

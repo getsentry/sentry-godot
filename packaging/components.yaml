@@ -4,7 +4,7 @@
 # scripts/package.sh reads it to build the component zips and the addon's index.
 #
 # Fields:
-#   id            used in zip and version stamp file names
+#   id            used in zip and installed record file names
 #   title         short name shown to users
 #   description   what the component does, shown to users
 #   kind          runtime (exported with the game) or symbols (never exported)

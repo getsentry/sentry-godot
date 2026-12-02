@@ -9,8 +9,19 @@
 
 namespace editor::sdk_components {
 
-// Returns the version from the stamp an installed component leaves,
-// addons/sentry/components/<id>.version, or empty if not installed.
+// Whether a project-relative path stays inside the addon. Checked for paths that
+// come from the project or a download, before a file is written or deleted.
+inline bool is_addon_path(const godot::String &p_path) {
+	return p_path.begins_with("addons/sentry/") && !p_path.contains("..");
+}
+
+// Returns the record an installed component leaves, addons/sentry/components/<id>.json,
+// or a component with an empty id if not installed.
+// The record describes the installed version; the index describes the version the SDK expects.
+// Their versions and files may differ.
+Component get_installed_component(const godot::String &p_id);
+
+// Returns the version of the installed component, or empty if not installed.
 godot::String get_installed_version(const godot::String &p_id);
 
 enum class ComponentState {

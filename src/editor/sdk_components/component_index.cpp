@@ -18,6 +18,21 @@ constexpr const char *INDEX_PATH = "res://addons/sentry/components/index.json";
 
 namespace editor::sdk_components {
 
+Component Component::from_json(const Dictionary &p_parsed_json) {
+	Component component;
+	component.id = p_parsed_json.get("id", "");
+	component.title = p_parsed_json.get("title", "");
+	component.description = p_parsed_json.get("description", "");
+	component.kind = p_parsed_json.get("kind", "");
+	component.version = p_parsed_json.get("version", "");
+	component.required = p_parsed_json.get("required", false);
+	component.url = p_parsed_json.get("url", "");
+	component.size = p_parsed_json.get("size", 0);
+	component.sha256 = p_parsed_json.get("sha256", "");
+	component.files = p_parsed_json.get("files", PackedStringArray());
+	return component;
+}
+
 ComponentIndex ComponentIndex::load() {
 	ComponentIndex index;
 	if (!FileAccess::file_exists(INDEX_PATH)) {
@@ -32,18 +47,7 @@ ComponentIndex ComponentIndex::load() {
 		if (entry.get_type() != Variant::DICTIONARY) {
 			continue;
 		}
-		const Dictionary dict = entry;
-		Component component;
-		component.id = dict.get("id", "");
-		component.title = dict.get("title", "");
-		component.description = dict.get("description", "");
-		component.kind = dict.get("kind", "");
-		component.version = dict.get("version", "");
-		component.required = dict.get("required", false);
-		component.url = dict.get("url", "");
-		component.size = dict.get("size", 0);
-		component.sha256 = dict.get("sha256", "");
-		component.files = dict.get("files", PackedStringArray());
+		const Component component = Component::from_json(entry);
 		if (!component.id.is_empty()) {
 			index.components.push_back(component);
 		}
