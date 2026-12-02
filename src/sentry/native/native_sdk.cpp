@@ -615,11 +615,12 @@ void NativeSDK::init() {
 
 	_configure_crash_reporter(options, db_path);
 
+	CharString view_hierarchy_path;
 	for (const Ref<SentryAttachment> &att : SENTRY_OPTIONS()->get_default_attachments()) {
 		String absolute_path = att->get_globalized_path();
 		sentry::logging::print_debug("adding attachment \"", absolute_path, "\"");
 		if (absolute_path.ends_with(SENTRY_VIEW_HIERARCHY_FN)) {
-			sentry_options_add_view_hierarchy(options, absolute_path.utf8().get_data());
+			view_hierarchy_path = absolute_path.utf8();
 		} else {
 			sentry_options_add_attachment(options, absolute_path.utf8().get_data());
 		}
@@ -633,7 +634,18 @@ void NativeSDK::init() {
 	sentry_options_set_before_send_feedback(options, _handle_before_send_feedback, NULL);
 	sentry_options_set_on_crash(options, _handle_on_crash, NULL);
 	sentry_options_set_logger(options, _log_native_message, NULL);
-	sentry_options_set_initial_scope(options, [](sentry_scope_t *p_scope, void *) { sentry_scope_set_user(p_scope, user_to_sentry_value(SentryUser::create_default())); }, NULL);
+	// The callback runs synchronously in sentry_init, so view_hierarchy_path outlives it.
+	sentry_options_set_initial_scope(
+			options, [](sentry_scope_t *p_scope, void *p_view_hierarchy_path) {
+				sentry_scope_set_user(p_scope, user_to_sentry_value(SentryUser::create_default()));
+				if (p_view_hierarchy_path) {
+					sentry_value_t attachment = sentry_attachment_from_file(
+							static_cast<const char *>(p_view_hierarchy_path));
+					sentry_attachment_set_type(attachment, SENTRY_ATTACHMENT_TYPE_VIEW_HIERARCHY);
+					sentry_scope_add_attachment(p_scope, attachment);
+				}
+			},
+			view_hierarchy_path.length() > 0 ? const_cast<char *>(view_hierarchy_path.get_data()) : nullptr);
 
 	const Callable &before_send_log = SENTRY_OPTIONS()->get_before_send_log();
 	if (before_send_log.is_valid()) {
