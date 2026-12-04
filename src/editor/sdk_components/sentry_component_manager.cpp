@@ -48,15 +48,19 @@ SentryComponentManager::SentryComponentManager() {
 	HBoxContainer *toolbar = memnew(HBoxContainer);
 	content->add_child(toolbar);
 
+	_section_label = memnew(Label);
+	_section_label->set_text("SDK Components");
+	_section_label->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	toolbar->add_child(_section_label);
+
 	_install_from_file_button = memnew(Button);
 	_install_from_file_button->set_text("Install from File...");
 	_install_from_file_button->set_tooltip_text("Install a component from an archive downloaded in the browser.");
-	_install_from_file_button->set_h_size_flags(Control::SIZE_EXPAND | Control::SIZE_SHRINK_END);
 	toolbar->add_child(_install_from_file_button);
 
-	_section_label = memnew(Label);
-	_section_label->set_text("SDK Components");
-	content->add_child(_section_label);
+	Control *spacer = memnew(Control);
+	spacer->set_custom_minimum_size(Vector2(0, 4) * EditorInterface::get_singleton()->get_editor_scale());
+	content->add_child(spacer);
 
 	_list = memnew(SentryComponentList);
 	_list->set_v_size_flags(Control::SIZE_EXPAND_FILL);
