@@ -28,7 +28,7 @@ void SentryComponentManager::set_installer(SentryComponentInstaller *p_installer
 void SentryComponentManager::open() {
 	_list->refresh();
 	const float scale = EditorInterface::get_singleton()->get_editor_scale();
-	popup_centered_clamped(Vector2i(640, 480) * scale, 0.8);
+	popup_centered_clamped(Vector2i(800, 600) * scale, 0.8);
 }
 
 void SentryComponentManager::_ready() {
