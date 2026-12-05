@@ -93,3 +93,6 @@ tests/web/test-results/
 
 # Local Claude Code settings that should not be committed
 .claude/settings.local.json
+
+# Packages: written by scripts/package.sh and scripts/dev-components.py.
+/out/

@@ -459,6 +459,8 @@ Component zips hold project-relative paths, so unzipping one into the project fo
 
 The export and editor runs compare records with the index and report missing or outdated components. A development tree has no index, so the SDK only checks that the files exist.
 
+To test components in the editor, run `scripts/dev-components.py`. It packages the local build, adds the index to the demo project, and serves the component zips on localhost, where the index says to download them. Pass `--from-ci` to use the packages of the last CI run on the current branch instead, which include all components. Pass `--clean` to remove the index again.
+
 ## Releasing
 
 ### Godot Asset Library

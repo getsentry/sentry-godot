@@ -28,6 +28,11 @@ Options:
   --name <name>      Archive base name (default: sentry-godot)
   --version <ver>    Version tag used in filenames, e.g. 2.0.0+abc1234
                      (default: <VERSION from ./SConstruct>+<git short sha>)
+  --base-url <url>   Where the index says the component zips are downloaded from,
+                     e.g. http://localhost:8000 to test against a local server
+                     (default: the GitHub release of the version)
+  --allow-missing    Skip required components with no files in the tree instead
+                     of failing, as in a tree built for one platform
   -h, --help         Show this help
 EOF
     exit "$1"
@@ -131,7 +136,9 @@ package_component() {
     # When no file matches, zip writes an empty archive, which unzip rejects.
     if ! unzip -Z1 "$zipfile" > "$WORK/$id.files" 2> /dev/null; then
         rm -f "$zipfile" "$WORK/$id.files"
-        [[ "$required" == "true" ]] && abort "no files for required component $id in $SOURCE"
+        if [[ "$required" == "true" && "$ALLOW_MISSING" != "true" ]]; then
+            abort "no files for required component $id in $SOURCE (pass --allow-missing to skip it)"
+        fi
         echo "Warning: no files for component $id in $SOURCE; skipping" >&2
         return
     fi
@@ -153,7 +160,7 @@ package_component() {
     stage_file "$zipfile" "$WORK/$id.record.json" "$COMPONENTS_DIR/$id.json"
 
     # GitHub release asset URLs encode '+' in the build metadata.
-    local url="$RELEASE_REPO_URL/releases/download/${VERSION%%+*}/${asset//+/%2B}"
+    local url="${BASE_URL:-$RELEASE_REPO_URL/releases/download/${VERSION%%+*}}/${asset//+/%2B}"
 
     # Write the component's entry for index.json: the record plus how to download it.
     jq \
@@ -200,6 +207,8 @@ SOURCE="project"
 OUTPUT="out"
 NAME="sentry-godot"
 VERSION=""
+BASE_URL=""
+ALLOW_MISSING="false"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -207,6 +216,8 @@ while [[ $# -gt 0 ]]; do
         --output) OUTPUT="${2%/}"; shift 2;;
         --name) NAME="$2"; shift 2;;
         --version) VERSION="$2"; shift 2;;
+        --base-url) BASE_URL="${2%/}"; shift 2;;
+        --allow-missing) ALLOW_MISSING="true"; shift;;
         -h|--help) usage 0;;
         -*) echo "Unknown option: $1" >&2; usage 1;;
         *) echo "Unexpected argument: $1" >&2; usage 1;;
@@ -270,6 +281,8 @@ done < <(jq -c '.[]' "$COMPONENTS_FILE")
 for meta in "${COMPONENTS[@]}"; do
     package_component "$meta"
 done
+
+[[ ${#INDEX_ENTRIES[@]} -gt 0 ]] || abort "no component files found in $SOURCE"
 
 cat "$WORK"/*.files | sort > "$WORK/all.files"
 duplicates="$(uniq -d "$WORK/all.files")"
