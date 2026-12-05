@@ -3,6 +3,7 @@
 #ifdef TOOLS_ENABLED
 
 #include "editor/sdk_components/component_archive.h"
+#include "sentry/util/http_errors.h"
 
 #include <godot_cpp/classes/dir_access.hpp>
 #include <godot_cpp/classes/editor_file_system.hpp>
@@ -89,7 +90,8 @@ void SentryComponentInstallJob::_on_request_completed(int p_result, int p_respon
 		return;
 	}
 	if (p_result != HTTPRequest::RESULT_SUCCESS) {
-		_finish(vformat("Download failed (error %d).", p_result));
+		const String reason = String(sentry::util::http_request_error(p_result)).replace("_", " ");
+		_finish(vformat("Download failed (%s).", reason));
 		return;
 	}
 	if (p_response_code != 200) {
