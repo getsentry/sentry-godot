@@ -34,8 +34,18 @@ void SentryComponentList::_add_card(const Component &p_component) {
 	card.component = p_component;
 
 	card.state = memnew(Label);
-	card.state->set_h_size_flags(SIZE_EXPAND_FILL);
 	header->add_child(card.state);
+
+	if (p_component.required) {
+		Label *required_tag = memnew(Label);
+		required_tag->set_text("Required");
+		required_tag->add_theme_color_override("font_color", get_theme_color("font_disabled_color", "Editor"));
+		header->add_child(required_tag);
+	}
+
+	Control *header_spacer = memnew(Control);
+	header_spacer->set_h_size_flags(SIZE_EXPAND_FILL);
+	header->add_child(header_spacer);
 
 	card.progress = memnew(ProgressBar);
 	card.progress->set_max(1.0);
@@ -85,7 +95,7 @@ void SentryComponentList::_update_card(const Card &p_card) {
 	String state_text;
 	String state_color;
 	String action_text;
-	bool has_action = true;
+	bool can_remove = true;
 	if (job) {
 		switch (job->get_phase()) {
 			case SentryComponentInstallJob::Phase::DOWNLOADING:
@@ -109,7 +119,7 @@ void SentryComponentList::_update_card(const Card &p_card) {
 				state_text = "Installed";
 				state_color = "success_color";
 				action_text = "Remove";
-				has_action = !component.required;
+				can_remove = !component.required;
 				break;
 			case ComponentState::OUTDATED:
 				state_text = "Update required";
@@ -117,7 +127,7 @@ void SentryComponentList::_update_card(const Card &p_card) {
 				action_text = "Update";
 				break;
 			case ComponentState::NOT_INSTALLED:
-				state_text = component.required ? "Required" : "Not installed";
+				state_text = "Not installed";
 				state_color = component.required ? "error_color" : "font_disabled_color";
 				action_text = "Install";
 				break;
@@ -137,8 +147,8 @@ void SentryComponentList::_update_card(const Card &p_card) {
 	}
 
 	p_card.action->set_text(action_text);
-	p_card.action->set_visible(has_action);
-	p_card.action->set_disabled(job && !job->can_cancel());
+	p_card.action->set_disabled(job ? !job->can_cancel() : !can_remove);
+	p_card.action->set_tooltip_text(can_remove ? String() : "The SDK requires this component, so it cannot be removed.");
 
 	String footer = vformat("Version %s  |  %s", component.version, String::humanize_size(component.size));
 	if (state == ComponentState::OUTDATED) {
