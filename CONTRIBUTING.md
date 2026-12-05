@@ -459,6 +459,8 @@ Component zips hold project-relative paths, so unzipping one into the project fo
 
 The export and editor runs compare records with the index and report missing or outdated components. A development tree has no index, so the SDK only checks that the files exist.
 
+To try the CI build of a PR, run `scripts/try-ci-build.py <number>`, or leave out the number to use the PR of the current branch. It downloads the packages of the last successful CI run on the PR's head commit, unpacks the demo project into `ci_builds/pr_<number>/project`, and serves the component zips on localhost, where that project's index says to download them. The working tree is not touched. Pass `--launch` to open the project in the editor, and `--cleanup` to delete the build when done. Builds are kept in `ci_builds/` until the PR gets a new one; delete the directory to free the space.
+
 ## Releasing
 
 ### Godot Asset Library

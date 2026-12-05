@@ -93,3 +93,9 @@ tests/web/test-results/
 
 # Local Claude Code settings that should not be committed
 .claude/settings.local.json
+
+# Packages: written by scripts/package.sh.
+/out/
+
+# CI builds: downloaded by scripts/try-ci-build.py.
+/ci_builds/
