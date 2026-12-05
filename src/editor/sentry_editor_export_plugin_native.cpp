@@ -14,7 +14,6 @@
 
 #include <initializer_list>
 
-using editor::sdk_components::Component;
 using editor::sdk_components::FileCheck;
 using sentry::SentryCrashReporterOptions;
 
@@ -115,23 +114,21 @@ String SentryEditorExportPluginNative::_get_export_option_warning(const Ref<Edit
 	}
 
 	PackedStringArray problems;
-	Vector<Component> to_install;
+	bool needs_install = false;
 	for (const FileCheck &check : checks) {
 		if (check.is_ok()) {
 			continue;
 		}
 		problems.push_back(check.describe());
-		if (check.is_component_file()) {
-			to_install.push_back(check.component);
-		}
+		needs_install = needs_install || check.is_component_file();
 	}
 
 	if (problems.is_empty()) {
 		return String();
 	}
 	String warning = "Sentry: " + String(" ").join(problems);
-	if (!to_install.is_empty()) {
-		warning += " " + editor::sdk_components::make_install_hint(to_install);
+	if (needs_install) {
+		warning += " " + editor::sdk_components::get_installer_hint();
 	}
 	return warning;
 }

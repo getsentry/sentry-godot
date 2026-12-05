@@ -2,6 +2,7 @@
 
 #include "sentry/level.h"
 #include "sentry/sentry_sdk.h"
+#include "sentry/util/http_errors.h"
 #include "sentry/util/module_instance.h"
 
 #include <godot_cpp/core/class_db.hpp>
@@ -79,39 +80,6 @@ const String &_http_method(HTTPClient::Method p_method) {
 			return strings.PATCH;
 		default:
 			return strings.OTHER;
-	}
-}
-
-const char *_http_request_error(int64_t p_result) {
-	switch (p_result) {
-		case HTTPRequest::RESULT_CHUNKED_BODY_SIZE_MISMATCH:
-			return "chunked_body_size_mismatch";
-		case HTTPRequest::RESULT_CANT_CONNECT:
-			return "cant_connect";
-		case HTTPRequest::RESULT_CANT_RESOLVE:
-			return "cant_resolve";
-		case HTTPRequest::RESULT_CONNECTION_ERROR:
-			return "connection_error";
-		case HTTPRequest::RESULT_TLS_HANDSHAKE_ERROR:
-			return "tls_handshake_error";
-		case HTTPRequest::RESULT_NO_RESPONSE:
-			return "no_response";
-		case HTTPRequest::RESULT_BODY_SIZE_LIMIT_EXCEEDED:
-			return "body_size_limit_exceeded";
-		case HTTPRequest::RESULT_BODY_DECOMPRESS_FAILED:
-			return "body_decompress_failed";
-		case HTTPRequest::RESULT_REQUEST_FAILED:
-			return "request_failed";
-		case HTTPRequest::RESULT_DOWNLOAD_FILE_CANT_OPEN:
-			return "download_file_cant_open";
-		case HTTPRequest::RESULT_DOWNLOAD_FILE_WRITE_ERROR:
-			return "download_file_write_error";
-		case HTTPRequest::RESULT_REDIRECT_LIMIT_REACHED:
-			return "redirect_limit_reached";
-		case HTTPRequest::RESULT_TIMEOUT:
-			return "timeout";
-		default:
-			return "unknown";
 	}
 }
 
@@ -290,7 +258,7 @@ void SentryHTTPRequest::_finalize_request(const RequestOutcome &p_outcome) {
 		} break;
 		case RequestOutcome::Kind::COMPLETED: {
 			if (p_outcome.result != HTTPRequest::RESULT_SUCCESS) {
-				error_type = _http_request_error(p_outcome.result);
+				error_type = util::http_request_error(p_outcome.result);
 			}
 			if (p_outcome.result != HTTPRequest::RESULT_SUCCESS || p_outcome.response_code >= 400) {
 				status = SPAN_STATUS_ERROR;

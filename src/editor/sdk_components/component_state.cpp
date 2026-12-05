@@ -11,14 +11,14 @@ using namespace godot;
 
 namespace {
 
-constexpr const char *COMPONENTS_DIR = "res://addons/sentry/components";
+constexpr const char *COMPONENTS_DIR = "addons/sentry/components";
 
 } // unnamed namespace
 
 namespace editor::sdk_components {
 
 Component get_installed_component(const String &p_id) {
-	const String installed_record = String(COMPONENTS_DIR).path_join(p_id + String(".json"));
+	const String installed_record = "res://" + get_record_path(p_id);
 	if (!FileAccess::file_exists(installed_record)) {
 		return Component();
 	}
@@ -46,6 +46,10 @@ String get_installed_version(const String &p_id) {
 	return get_installed_component(p_id).version;
 }
 
+String get_record_path(const String &p_id) {
+	return String(COMPONENTS_DIR).path_join(p_id + String(".json"));
+}
+
 ComponentState get_state(const Component &p_component) {
 	const String installed_version = get_installed_version(p_component.id);
 	if (installed_version.is_empty()) {
@@ -59,7 +63,7 @@ ComponentState get_state(const Component &p_component) {
 String FileCheck::describe() const {
 	switch (status) {
 		case FileStatus::OUTDATED:
-			return vformat("Component \"%s\" is outdated: version %s is installed, but this SDK requires %s.",
+			return vformat("Component \"%s\" has the wrong version: %s is installed, but this SDK requires %s.",
 					component.title, get_installed_version(component.id), component.version);
 		case FileStatus::NOT_INSTALLED:
 			return vformat("Component \"%s\" is not installed.", component.title);
@@ -72,7 +76,7 @@ String FileCheck::describe() const {
 }
 
 String FileCheck::get_install_hint() const {
-	return is_component_file() ? make_install_hint({ component }) : String();
+	return is_component_file() ? get_installer_hint() : String();
 }
 
 FileCheck check_file(const String &p_path) {
@@ -102,18 +106,8 @@ FileCheck check_file(const String &p_path) {
 	return check;
 }
 
-String make_install_hint(const Vector<Component> &p_components) {
-	PackedStringArray assets;
-	for (const Component &component : p_components) {
-		String asset = component.url.get_file().uri_decode();
-		if (asset.is_empty()) {
-			asset = vformat("sentry-godot-%s-%s.zip", component.id, component.version);
-		}
-		assets.push_back(vformat("\"%s\"", asset));
-	}
-	return vformat("Download %s from the Sentry SDK release and unzip %s into the project folder.",
-			String(" and ").join(assets),
-			assets.size() > 1 ? "them" : "it");
+String get_installer_hint() {
+	return "Install or update components in Project > Tools > Sentry > Manage Components.";
 }
 
 } // namespace editor::sdk_components
