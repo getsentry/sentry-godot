@@ -12,6 +12,7 @@ families = ["game-engine", "mobile-native", "native"]
 paths = [
   "src/sentry/*", "src/sentry/util/**", "src/sentry/processing/**", "src/sentry/integrations/**",
   "src/sentry/logging/**", "src/sentry/auto_metrics/**", "src/sentry/engine_lifecycle/**",
+  "src/sentry/dotnet/*.cpp", "src/sentry/dotnet/*.h",
   "src/sentry/platform/**", "src/register_types.cpp", "src/manifest.gdextension",
 ]
 families = ["game-engine", "mobile-native", "native", "browser"]
@@ -28,12 +29,9 @@ paths = ["android_lib/**"]
 families = ["game-engine", "mobile-native"]
 
 # Editor plugin and export plugins (run in the Godot editor on the developer's machine, patch the customer's
-# .csproj and inject Gradle/Xcode settings into exports), plus Roslyn analyzers and source generators.
+# .csproj and inject Gradle/Xcode settings into exports), plus Roslyn analyzers.
 [[area]]
-paths = [
-  "src/editor/**", "src/sentry/dotnet/managed/Sentry.Godot.Analyzers/**",
-  "src/sentry/dotnet/managed/Sentry.Godot.SourceGenerators/**",
-]
+paths = ["src/editor/**", "src/sentry/dotnet/managed/Sentry.Godot.Analyzers/**"]
 families = ["tooling", "game-engine"]
 
 # Addon files shipped as-is (GDScript user feedback UI, .NET auto-init and props imported into customer projects).
@@ -64,7 +62,7 @@ families = ["game-engine", "mobile-native", "native"]
 # wasm-split, downloaded at this version by SConstruct, splits debug info out of the web build.
 [[area]]
 paths = ["modules/wasm-split.properties"]
-families = ["game-engine", "browser"]
+families = ["browser"]
 
 # Shared MSBuild properties that point every C# project at the shipped Sentry.Godot.Versions.props.
 [[area]]
