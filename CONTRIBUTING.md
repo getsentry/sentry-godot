@@ -451,6 +451,17 @@ emulator -avd "$(emulator -list-avds | head -n 1)" \
 
 The integration-test script does not start or stop the emulator.
 
+### PR Builds
+
+To test a PR's build without building it yourself, run `scripts/try-ci-build.py <number>`. Without a number, it uses the PR of the current branch. Unlike a local build, the CI build includes the libraries for all platforms, so you can also export to any of them.
+
+The script downloads the PR's latest CI build and sets up a copy of the demo project in `ci_builds/pr_<number>/project`, with components installable from the editor. Your working tree is not changed.
+
+- `--launch` opens that project in the editor. It uses the Godot executable from the `GODOT` environment variable, or `godot` in `PATH`.
+- `--cleanup` deletes the build when you are done. Otherwise it is kept and reused until the PR gets a new build.
+
+Builds are large. To free the space, delete `ci_builds/`, or pass `--launch --cleanup` so that the build is deleted when the editor exits.
+
 ## Components
 
 The addon package contains no executables or debug files. `scripts/package.sh` packages them as components, one release asset per component, named `sentry-godot-<component>-<version>.zip`. Components are defined in `packaging/components.yaml`; to add one, add an entry there.
@@ -458,8 +469,6 @@ The addon package contains no executables or debug files. `scripts/package.sh` p
 Component zips hold project-relative paths, so unzipping one into the project folder installs it. Each zip also adds a record of what it installs at `addons/sentry/components/<component>.json`: the component's version, and its files, which tells a later update or removal what to delete. The addon package lists the components in `addons/sentry/components/index.json`. This index is generated during packaging and tells the SDK which components and versions to expect.
 
 The export and editor runs compare records with the index and report missing or outdated components. A development tree has no index, so the SDK only checks that the files exist.
-
-To try the CI build of a PR, run `scripts/try-ci-build.py <number>`, or leave out the number to use the PR of the current branch. It downloads the packages of the last successful CI run on the PR's head commit, unpacks the demo project into `ci_builds/pr_<number>/project`, and serves the component zips on localhost, where that project's index says to download them. The working tree is not touched. Pass `--launch` to open the project in the editor, and `--cleanup` to delete the build when done. Builds are kept in `ci_builds/` until the PR gets a new one; delete the directory to free the space.
 
 ## Releasing
 
