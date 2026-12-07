@@ -30,6 +30,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BUILDS_DIR = REPO_ROOT / "ci_builds"
 INDEX_IN_PROJECT = "addons/sentry/components/index.json"
+# The package job of ci.yml, as the GitHub API names it: "<job name> / <job id in package.yml>".
+PACKAGE_JOB = "📦 Package / package"
 
 
 def run(*command):
@@ -50,16 +52,18 @@ def find_pull_request(number):
 
 
 def find_packages_artifact(commit):
-    """Return the CI run that built the commit and the name of its packages artifact."""
-    runs = json.loads(
-        run(
-            "gh", "run", "list", "--commit", commit, "--workflow", "ci.yml",
-            "--status", "success", "--limit", "1", "--json", "databaseId",
-        )
-    )
-    if not runs:
-        sys.exit(f"Error: no successful CI run for {commit[:8]} yet")
-    run_id = runs[0]["databaseId"]
+    """Return the latest CI run that packaged the commit and the name of its packages artifact."""
+    # The run as a whole may have failed or still be running: only its package job has to succeed.
+    print(f"Looking for a CI run of {commit[:8]} with a successful package job...")
+    runs = json.loads(run("gh", "run", "list", "--commit", commit, "--workflow", "ci.yml", "--json", "databaseId"))
+    for ci_run in runs:
+        run_id = ci_run["databaseId"]
+        jobs = json.loads(run("gh", "run", "view", str(run_id), "--json", "jobs"))["jobs"]
+        if any(job["name"] == PACKAGE_JOB and job["conclusion"] == "success" for job in jobs):
+            print(f"Found CI run {run_id}")
+            break
+    else:
+        sys.exit(f"Error: no CI run has packaged {commit[:8]} yet")
 
     # CI names the packages artifact after github.sha. In a PR run that is
     # GitHub's temporary merge commit, not the head commit, so the name cannot
