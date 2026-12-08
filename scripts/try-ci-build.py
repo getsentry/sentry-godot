@@ -151,9 +151,12 @@ def serve_and_launch(packages, port, godot, project):
         try:
             editor.wait()
         except KeyboardInterrupt:
-            editor.terminate()
-            editor.wait()
             print()
+        finally:
+            # Also when the script is terminated: --cleanup must not delete the project under a running editor.
+            if editor.poll() is None:
+                editor.terminate()
+                editor.wait()
         server.shutdown()
 
 
