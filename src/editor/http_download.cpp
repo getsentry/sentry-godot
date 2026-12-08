@@ -64,6 +64,10 @@ String _get_redirect_location(const Ref<HTTPClient> &p_client, const URLParts &p
 			continue;
 		}
 		const String location = headers[key];
+		if (location.begins_with("//")) {
+			// "//host/path" names another host and keeps the scheme.
+			return vformat("%s:%s", p_from.scheme, location);
+		}
 		if (location.begins_with("/")) {
 			const String port = p_from.port == -1 ? String() : vformat(":%d", p_from.port);
 			return vformat("%s://%s%s%s", p_from.scheme, p_from.host, port, location);
