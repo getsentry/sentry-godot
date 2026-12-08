@@ -25,13 +25,19 @@ void SentryComponentList::_add_card(const Component &p_component) {
 	HBoxContainer *header = memnew(HBoxContainer);
 	content->add_child(header);
 
+	Card card;
+	card.component = p_component;
+
+	if (_selection_mode) {
+		card.select = memnew(CheckBox);
+		card.select->connect("toggled", callable_mp(this, &SentryComponentList::_on_select_toggled).bind(p_component.id));
+		header->add_child(card.select);
+	}
+
 	Label *title = memnew(Label);
 	title->set_text(p_component.title);
 	title->add_theme_font_override("font", get_theme_font("bold", "EditorFonts"));
 	header->add_child(title);
-
-	Card card;
-	card.component = p_component;
 
 	card.state = memnew(Label);
 	header->add_child(card.state);
@@ -41,6 +47,11 @@ void SentryComponentList::_add_card(const Component &p_component) {
 		required_tag->set_text("Required");
 		required_tag->add_theme_color_override("font_color", get_theme_color("font_disabled_color", "Editor"));
 		header->add_child(required_tag);
+	}
+
+	if (_selection_mode) {
+		card.note = memnew(Label);
+		header->add_child(card.note);
 	}
 
 	Control *header_spacer = memnew(Control);
@@ -157,8 +168,10 @@ void SentryComponentList::_update_card(const Card &p_card) {
 	}
 
 	// An outdated component can be removed without updating it first.
-	p_card.remove->set_visible(job.is_null() && state == ComponentState::OUTDATED && !component.required);
+	p_card.remove->set_visible(!_selection_mode && job.is_null() && state == ComponentState::OUTDATED && !component.required);
 
+	// In selection mode, only a running job can be acted on, to cancel it.
+	p_card.action->set_visible(!_selection_mode || job.is_valid());
 	p_card.action->set_text(action_text);
 	p_card.action->set_disabled(job.is_valid() ? !job->can_cancel() : !can_remove);
 	p_card.action->set_tooltip_text(can_remove ? String() : "The SDK requires this component, so it cannot be removed.");
@@ -214,6 +227,20 @@ void SentryComponentList::_on_component_changed(const String &p_id) {
 	}
 }
 
+void SentryComponentList::_on_select_toggled(bool p_pressed, const String &p_id) {
+	emit_signal("selection_toggled", p_id, p_pressed);
+}
+
+void SentryComponentList::set_selection(const String &p_id, bool p_selected, bool p_locked, const String &p_note) {
+	const Card *card = _find_card(p_id);
+	ERR_FAIL_NULL(card);
+	ERR_FAIL_NULL(card->select);
+	card->select->set_pressed_no_signal(p_selected);
+	card->select->set_disabled(p_locked);
+	card->note->set_text(p_note);
+	card->note->add_theme_color_override("font_color", get_theme_color(p_selected ? "font_disabled_color" : "warning_color", "Editor"));
+}
+
 void SentryComponentList::_process(double p_delta) {
 	if (!_installer || !is_visible_in_tree()) {
 		return;
@@ -228,6 +255,10 @@ void SentryComponentList::_process(double p_delta) {
 void SentryComponentList::set_installer(SentryComponentInstaller *p_installer) {
 	_installer = p_installer;
 	_installer->connect("component_changed", callable_mp(this, &SentryComponentList::_on_component_changed));
+}
+
+void SentryComponentList::_bind_methods() {
+	ADD_SIGNAL(MethodInfo("selection_toggled", PropertyInfo(Variant::STRING, "id"), PropertyInfo(Variant::BOOL, "selected")));
 }
 
 void SentryComponentList::_notification(int p_what) {

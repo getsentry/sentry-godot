@@ -66,6 +66,9 @@
 #include "editor/sentry_editor_export_plugin_unix.h"
 #include "editor/sentry_editor_export_plugin_web.h"
 #include "editor/sentry_editor_plugin.h"
+#include "editor/setup/sentry_setup_dialog.h"
+#include "editor/setup/sentry_setup_features_page.h"
+#include "editor/setup/sentry_setup_welcome_page.h"
 #include <godot_cpp/classes/editor_plugin_registration.hpp>
 #endif // TOOLS_ENABLED
 
@@ -147,6 +150,11 @@ void register_editor_classes() {
 	GDREGISTER_INTERNAL_CLASS(SentryComponentInstaller);
 	GDREGISTER_INTERNAL_CLASS(SentryComponentList);
 	GDREGISTER_INTERNAL_CLASS(SentryComponentManager);
+	GDREGISTER_INTERNAL_CLASS(SentrySetupPage);
+	GDREGISTER_INTERNAL_CLASS(SentrySetupWelcomePage);
+	GDREGISTER_INTERNAL_CLASS(SentrySetupFeaturesPage);
+	GDREGISTER_INTERNAL_CLASS(SentrySetupComponentsPage);
+	GDREGISTER_INTERNAL_CLASS(SentrySetupDialog);
 	GDREGISTER_INTERNAL_CLASS(SentryEditorPlugin);
 
 #ifndef WINDOWS_ENABLED
