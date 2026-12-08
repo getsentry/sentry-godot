@@ -54,6 +54,12 @@ void SentryComponentList::_add_card(const Component &p_component) {
 	card.progress->set_v_size_flags(SIZE_SHRINK_CENTER);
 	header->add_child(card.progress);
 
+	card.remove = memnew(Button);
+	card.remove->set_text("Remove");
+	card.remove->set_custom_minimum_size(Vector2(80, 0) * scale);
+	card.remove->connect("pressed", callable_mp(this, &SentryComponentList::_on_remove_pressed).bind(p_component.id));
+	header->add_child(card.remove);
+
 	card.action = memnew(Button);
 	card.action->set_custom_minimum_size(Vector2(80, 0) * scale);
 	card.action->connect("pressed", callable_mp(this, &SentryComponentList::_on_action_pressed).bind(p_component.id));
@@ -150,6 +156,9 @@ void SentryComponentList::_update_card(const Card &p_card) {
 		p_card.progress->set_value(job->get_download_progress());
 	}
 
+	// An outdated component can be removed without updating it first.
+	p_card.remove->set_visible(job.is_null() && state == ComponentState::OUTDATED && !component.required);
+
 	p_card.action->set_text(action_text);
 	p_card.action->set_disabled(job.is_valid() ? !job->can_cancel() : !can_remove);
 	p_card.action->set_tooltip_text(can_remove ? String() : "The SDK requires this component, so it cannot be removed.");
@@ -191,6 +200,11 @@ void SentryComponentList::_on_action_pressed(const String &p_id) {
 	} else {
 		_installer->download_and_install(p_id);
 	}
+}
+
+void SentryComponentList::_on_remove_pressed(const String &p_id) {
+	ERR_FAIL_NULL(_installer);
+	_installer->remove(p_id);
 }
 
 void SentryComponentList::_on_component_changed(const String &p_id) {

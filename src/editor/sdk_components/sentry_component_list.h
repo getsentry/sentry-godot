@@ -24,6 +24,7 @@ private:
 		editor::sdk_components::Component component;
 		Label *state = nullptr;
 		ProgressBar *progress = nullptr;
+		Button *remove = nullptr;
 		Button *action = nullptr;
 		Label *footer = nullptr;
 		Label *error = nullptr;
@@ -39,6 +40,7 @@ private:
 	void _update_card(const Card &p_card);
 	const Card *_find_card(const String &p_id) const;
 	void _on_action_pressed(const String &p_id);
+	void _on_remove_pressed(const String &p_id);
 	void _on_component_changed(const String &p_id);
 
 protected:
