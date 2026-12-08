@@ -33,7 +33,7 @@ struct DownloadResult {
 	int http_status = 0;
 };
 
-// Downloads a file over HTTP or HTTPS, following redirects.
+// Downloads a file over HTTP or HTTPS, following redirects and using the proxy from the editor settings.
 // Blocks the calling thread until the file is written, the download fails or it is cancelled.
 DownloadResult download_file_blocking(const godot::String &p_url, const godot::String &p_path, DownloadControl &p_control);
 

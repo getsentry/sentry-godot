@@ -4,6 +4,8 @@
 
 #include "sentry/util/url.h"
 
+#include <godot_cpp/classes/editor_interface.hpp>
+#include <godot_cpp/classes/editor_settings.hpp>
 #include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/classes/http_client.hpp>
 #include <godot_cpp/classes/os.hpp>
@@ -110,6 +112,10 @@ DownloadError _write_body(const Ref<HTTPClient> &p_client, const String &p_path,
 namespace editor {
 
 DownloadResult download_file_blocking(const String &p_url, const String &p_path, DownloadControl &p_control) {
+	const Ref<EditorSettings> settings = EditorInterface::get_singleton()->get_editor_settings();
+	const String proxy_host = settings->get_setting("network/http_proxy/host");
+	const int proxy_port = settings->get_setting("network/http_proxy/port");
+
 	String url = p_url;
 	for (int redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
 		URLParts target;
@@ -119,6 +125,8 @@ DownloadResult download_file_blocking(const String &p_url, const String &p_path,
 
 		Ref<HTTPClient> client;
 		client.instantiate();
+		client->set_http_proxy(proxy_host, proxy_port);
+		client->set_https_proxy(proxy_host, proxy_port);
 		const Ref<TLSOptions> tls_options = target.scheme == "https" ? TLSOptions::client() : Ref<TLSOptions>();
 		if (client->connect_to_host(target.host, target.port, tls_options) != OK ||
 				!_poll_while(client, { HTTPClient::STATUS_RESOLVING, HTTPClient::STATUS_CONNECTING }, p_control) ||
