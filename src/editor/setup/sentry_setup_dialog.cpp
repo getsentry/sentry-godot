@@ -2,11 +2,13 @@
 
 #ifdef TOOLS_ENABLED
 
+#include "editor/res/sentry_logo_wordmark.svg.gen.h"
 #include "editor/setup/sentry_setup_connect_page.h"
 #include "editor/setup/sentry_setup_features_page.h"
 #include "editor/setup/sentry_setup_finish_page.h"
 #include "editor/setup/sentry_setup_welcome_page.h"
 
+#include <godot_cpp/classes/dpi_texture.hpp>
 #include <godot_cpp/classes/editor_interface.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
 #include <godot_cpp/classes/margin_container.hpp>
@@ -21,6 +23,9 @@ constexpr const char *PAGE_TITLES[SentrySetupDialog::PAGE_MAX] = {
 	"Install components",
 	"Finish setup",
 };
+
+// Relative to the size set in the logo's SVG.
+constexpr float LOGO_SCALE = 0.117f;
 
 constexpr int LAST_STEP = SentrySetupDialog::PAGE_MAX - 1;
 
@@ -110,6 +115,8 @@ void SentrySetupDialog::_notification(int p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
 			_heading->add_theme_font_override("font", get_theme_font("bold", "EditorFonts"));
 			_heading->add_theme_font_size_override("font_size", get_theme_font_size("doc_title_size", "EditorFonts"));
+			// The logo is white, so this gives it the text color of the theme.
+			_logo->set_self_modulate(get_theme_color("font_color", "Editor"));
 			_update_page_list();
 		} break;
 	}
@@ -129,12 +136,26 @@ SentrySetupDialog::SentrySetupDialog() {
 	layout->add_theme_constant_override("separation", 12 * scale);
 	margin->add_child(layout);
 
+	VBoxContainer *sidebar = memnew(VBoxContainer);
+	layout->add_child(sidebar);
+
+	MarginContainer *logo_margin = memnew(MarginContainer);
+	logo_margin->add_theme_constant_override("margin_top", 7 * scale);
+	logo_margin->add_theme_constant_override("margin_bottom", 16 * scale);
+	sidebar->add_child(logo_margin);
+
+	_logo = memnew(TextureRect);
+	_logo->set_texture(DPITexture::create_from_string(editor::res::SENTRY_LOGO_WORDMARK_SVG, LOGO_SCALE * scale));
+	_logo->set_stretch_mode(TextureRect::STRETCH_KEEP_CENTERED);
+	logo_margin->add_child(_logo);
+
 	_page_list = memnew(ItemList);
 	_page_list->set_custom_minimum_size(Vector2(200, 0) * scale);
+	_page_list->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	for (const char *title : PAGE_TITLES) {
 		_page_list->add_item(title);
 	}
-	layout->add_child(_page_list);
+	sidebar->add_child(_page_list);
 
 	VBoxContainer *content = memnew(VBoxContainer);
 	content->set_h_size_flags(Control::SIZE_EXPAND_FILL);
