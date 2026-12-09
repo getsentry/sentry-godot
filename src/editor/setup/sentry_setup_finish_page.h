@@ -11,9 +11,9 @@
 
 using namespace godot;
 
-// Final page: Guides users through sending a test error from their game and finding it in Sentry.
-class SentrySetupNextStepsPage : public SentrySetupPage {
-	GDCLASS(SentrySetupNextStepsPage, SentrySetupPage);
+// Helps users finish setup by sending a test error and finding it in Sentry.
+class SentrySetupFinishPage : public SentrySetupPage {
+	GDCLASS(SentrySetupFinishPage, SentrySetupPage);
 
 private:
 	TabContainer *_code_samples = nullptr;
@@ -29,7 +29,7 @@ protected:
 	void _notification(int p_what);
 
 public:
-	SentrySetupNextStepsPage();
+	SentrySetupFinishPage();
 };
 
 #endif // TOOLS_ENABLED
