@@ -4,6 +4,7 @@
 
 #include "sentry/dotnet/csharp_interop.h"
 
+#include <godot_cpp/classes/code_highlighter.hpp>
 #include <godot_cpp/classes/display_server.hpp>
 #include <godot_cpp/classes/editor_interface.hpp>
 #include <godot_cpp/classes/editor_settings.hpp>
@@ -32,9 +33,27 @@ public partial class SentryTest : Node
     }
 })";
 
+Ref<CodeHighlighter> _make_csharp_sample_highlighter(const Ref<EditorSettings> &p_settings) {
+	Ref<CodeHighlighter> highlighter;
+	highlighter.instantiate();
+	const Color keyword_color = p_settings->get_setting("text_editor/theme/highlighting/keyword_color");
+	for (const char *keyword : { "using", "public", "partial", "class", "override", "void", "new" }) {
+		highlighter->add_keyword_color(keyword, keyword_color);
+	}
+	highlighter->add_keyword_color("throw", p_settings->get_setting("text_editor/theme/highlighting/control_flow_keyword_color"));
+	const Color type_color = p_settings->get_setting("text_editor/theme/highlighting/engine_type_color");
+	for (const char *type : { "Node", "SentryTest", "SentrySdk", "Exception" }) {
+		highlighter->add_keyword_color(type, type_color);
+	}
+	highlighter->set_function_color(p_settings->get_setting("text_editor/theme/highlighting/function_color"));
+	highlighter->set_symbol_color(p_settings->get_setting("text_editor/theme/highlighting/symbol_color"));
+	highlighter->add_color_region("\"", "\"", p_settings->get_setting("text_editor/theme/highlighting/string_color"));
+	return highlighter;
+}
+
 } // unnamed namespace
 
-void SentrySetupFinishPage::_add_sample(const String &p_scripting_language, const String &p_code, const Ref<SyntaxHighlighter> &p_highlighter) {
+TextEdit *SentrySetupFinishPage::_add_sample(const String &p_scripting_language, const String &p_code, const Ref<SyntaxHighlighter> &p_highlighter) {
 	TextEdit *sample = memnew(TextEdit);
 	sample->set_text(p_code);
 	sample->set_editable(false);
@@ -44,6 +63,7 @@ void SentrySetupFinishPage::_add_sample(const String &p_scripting_language, cons
 	sample->set_indent_wrapped_lines(true);
 	_code_samples->add_child(sample);
 	_code_samples->set_tab_title(_code_samples->get_tab_count() - 1, p_scripting_language);
+	return sample;
 }
 
 void SentrySetupFinishPage::_on_copy_pressed() {
@@ -61,7 +81,11 @@ void SentrySetupFinishPage::_notification(int p_what) {
 			_close_hint->add_theme_color_override("font_color", get_theme_color("font_disabled_color", "Editor"));
 			const Ref<Font> code_font = get_theme_font("source", "EditorFonts");
 			const int code_font_size = get_theme_font_size("source_size", "EditorFonts");
-			const Color code_background = EditorInterface::get_singleton()->get_editor_settings()->get_setting("text_editor/theme/highlighting/background_color");
+			const Ref<EditorSettings> settings = EditorInterface::get_singleton()->get_editor_settings();
+			const Color code_background = settings->get_setting("text_editor/theme/highlighting/background_color");
+			if (_csharp_sample) {
+				_csharp_sample->set_syntax_highlighter(_make_csharp_sample_highlighter(settings));
+			}
 			for (int i = 0; i < _code_samples->get_tab_count(); i++) {
 				Control *sample = _code_samples->get_tab_control(i);
 				sample->add_theme_font_override("font", code_font);
@@ -110,7 +134,7 @@ SentrySetupFinishPage::SentrySetupFinishPage() {
 	gdscript_highlighter.instantiate();
 	_add_sample("GDScript", GDSCRIPT_SAMPLE, gdscript_highlighter);
 	if (sentry::dotnet::godot_supports_dotnet()) {
-		_add_sample("C#", CSHARP_SAMPLE);
+		_csharp_sample = _add_sample("C#", CSHARP_SAMPLE);
 	}
 
 	HBoxContainer *copy_row = memnew(HBoxContainer);
