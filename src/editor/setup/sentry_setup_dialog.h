@@ -8,6 +8,7 @@
 #include <godot_cpp/classes/accept_dialog.hpp>
 #include <godot_cpp/classes/item_list.hpp>
 #include <godot_cpp/classes/label.hpp>
+#include <godot_cpp/classes/texture_rect.hpp>
 
 using namespace godot;
 
@@ -28,6 +29,7 @@ public:
 
 private:
 	ItemList *_page_list = nullptr;
+	TextureRect *_logo = nullptr;
 	Label *_heading = nullptr;
 	VBoxContainer *_page_box = nullptr;
 	Button *_back_button = nullptr;
