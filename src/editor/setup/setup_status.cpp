@@ -4,6 +4,7 @@
 
 #include "editor/sdk_components/component_state.h"
 #include "sentry/engine_lifecycle/engine_lifecycle.h"
+#include "sentry/godot_error_types.h"
 
 #include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/reg_ex.hpp>
@@ -30,6 +31,11 @@ constexpr FeatureInfo FEATURE_INFO[FEATURE_MAX] = {
 	{ "Godot log file", "Attach the current log to each event. Godot writes it to user://logs/godot.log by default.", "sentry/options/attach_log" },
 	{ "Scene tree hierarchy", "Include the scene tree data with each event so you can see how nodes were organized.", "sentry/options/attach_scene_tree" },
 	{ "Screenshot (experimental)", "Include a screenshot with events at or above the severity you choose. Capturing a screenshot can affect performance.", "sentry/experimental/attach_screenshot" },
+	{ "Errors", "Engine errors and push_error() calls", "sentry/godot_logger/logs", nullptr, sentry::MASK_ERROR },
+	{ "Warnings", "Engine warnings and push_warning() calls", "sentry/godot_logger/logs", nullptr, sentry::MASK_WARNING },
+	{ "Script errors", "Script runtime errors", "sentry/godot_logger/logs", nullptr, sentry::MASK_SCRIPT },
+	{ "Shader errors", "Shader compilation errors", "sentry/godot_logger/logs", nullptr, sentry::MASK_SHADER },
+	{ "Messages", "Console output from print() and printerr()", "sentry/godot_logger/logs", nullptr, sentry::MASK_MESSAGE },
 	{ "Frame metrics", "Frame time and frames per second", "sentry/auto_metrics/frame_metrics/enabled" },
 	{ "Rendering metrics", "Draw calls, rendered primitives, and video memory usage", "sentry/auto_metrics/rendering_metrics/enabled" },
 	{ "Memory metrics", "Memory usage, object count, and node count", "sentry/auto_metrics/memory_metrics/enabled" },
@@ -47,7 +53,22 @@ const FeatureInfo &get_feature_info(Feature p_feature) {
 }
 
 bool is_feature_enabled(Feature p_feature) {
-	return ProjectSettings::get_singleton()->get_setting(get_feature_info(p_feature).project_setting, false);
+	const FeatureInfo &info = get_feature_info(p_feature);
+	const Variant value = ProjectSettings::get_singleton()->get_setting(info.project_setting, false);
+	return info.setting_flag ? (int64_t(value) & info.setting_flag) != 0 : bool(value);
+}
+
+void set_feature_enabled(Feature p_feature, bool p_enabled) {
+	ERR_FAIL_INDEX(p_feature, FEATURE_MAX);
+	const FeatureInfo &info = get_feature_info(p_feature);
+	ProjectSettings *settings = ProjectSettings::get_singleton();
+	if (info.setting_flag) {
+		const int64_t mask = settings->get_setting(info.project_setting, 0);
+		settings->set_setting(info.project_setting, p_enabled ? mask | info.setting_flag : mask & ~int64_t(info.setting_flag));
+	} else {
+		settings->set_setting(info.project_setting, p_enabled);
+	}
+	settings->save();
 }
 
 bool should_show_setup_dialog() {
