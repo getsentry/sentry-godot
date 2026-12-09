@@ -2,6 +2,7 @@
 
 #ifdef TOOLS_ENABLED
 
+#include "editor/setup/sentry_setup_connect_page.h"
 #include "editor/setup/sentry_setup_features_page.h"
 #include "editor/setup/sentry_setup_welcome_page.h"
 
@@ -167,7 +168,7 @@ SentrySetupDialog::SentrySetupDialog() {
 
 	_components_page = memnew(SentrySetupComponentsPage);
 	_pages[PAGE_WELCOME] = memnew(SentrySetupWelcomePage);
-	_pages[PAGE_CONNECT] = memnew(SentrySetupPage);
+	_pages[PAGE_CONNECT] = memnew(SentrySetupConnectPage);
 	_pages[PAGE_FEATURES] = memnew(SentrySetupFeaturesPage);
 	_pages[PAGE_COMPONENTS] = _components_page;
 	_pages[PAGE_NEXT_STEPS] = memnew(SentrySetupPage);

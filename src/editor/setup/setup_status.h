@@ -42,6 +42,10 @@ bool is_feature_enabled(Feature p_feature);
 bool should_show_setup_dialog();
 void set_show_setup_dialog(bool p_show);
 
+// Checks the DSN format only.
+bool is_valid_dsn(const godot::String &p_dsn);
+
+// Whether the project settings hold a valid DSN.
 bool is_sentry_project_connected();
 
 // Returns an enabled feature that needs the component, or FEATURE_NONE.
