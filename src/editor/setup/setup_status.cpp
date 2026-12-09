@@ -27,8 +27,8 @@ constexpr const char *SHOW_ON_START_SETTING = "sentry/editor/show_setup_on_start
 
 // TODO: Define the project setting keys in SentryOptions and reuse them here, so this doesnt drift.
 constexpr FeatureInfo FEATURE_INFO[FEATURE_MAX] = {
-	{ "Godot log file", "Include the Godot log file with each event.", "sentry/options/attach_log" },
-	{ "Scene tree", "Include the scene tree data with each event so you can see how nodes were organized.", "sentry/options/attach_scene_tree" },
+	{ "Godot log file", "Attach the current log to each event. Godot writes it to user://logs/godot.log by default.", "sentry/options/attach_log" },
+	{ "Scene tree hierarchy", "Include the scene tree data with each event so you can see how nodes were organized.", "sentry/options/attach_scene_tree" },
 	{ "Screenshot (experimental)", "Include a screenshot with events at or above the severity you choose. Capturing a screenshot can affect performance.", "sentry/experimental/attach_screenshot" },
 	{ "Frame metrics", "Frame time and frames per second", "sentry/auto_metrics/frame_metrics/enabled" },
 	{ "Rendering metrics", "Draw calls, rendered primitives, and video memory usage", "sentry/auto_metrics/rendering_metrics/enabled" },

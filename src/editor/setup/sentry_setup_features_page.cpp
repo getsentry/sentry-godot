@@ -168,9 +168,7 @@ void SentrySetupFeaturesPage::_notification(int p_what) {
 SentrySetupFeaturesPage::SentrySetupFeaturesPage() {
 	_description_indent.instantiate();
 
-	_add_text("Choose the features you want. Changes are saved in Project Settings.");
-
-	_add_group_section("Attachments", "Choose what to include with events sent to Sentry.",
+	_add_group_section("Attachments", "Choose what to attach to Sentry events.",
 			FEATURE_ATTACH_LOG, FEATURE_ATTACH_SCREENSHOT, DESCRIPTION_BELOW);
 	_add_group_section("Application metrics", "Choose which metrics your game sends to Sentry at regular intervals.",
 			FEATURE_FRAME_METRICS, FEATURE_NETWORK_METRICS, DESCRIPTION_INLINE);
