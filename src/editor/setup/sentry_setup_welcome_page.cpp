@@ -49,7 +49,7 @@ SentrySetupWelcomePage::SentrySetupWelcomePage() {
 	dont_show_row->add_child(_dont_show_check);
 
 	_dont_show_hint = memnew(Label);
-	_dont_show_hint->set_text("Reopen it from Project > Tools > Sentry > Setup...");
+	_dont_show_hint->set_text("Reopen it from Project > Tools > Sentry > Setup");
 	dont_show_row->add_child(_dont_show_hint);
 }
 
