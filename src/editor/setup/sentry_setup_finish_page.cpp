@@ -9,7 +9,6 @@
 #include <godot_cpp/classes/editor_settings.hpp>
 #include <godot_cpp/classes/gd_script_syntax_highlighter.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
-#include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/style_box_empty.hpp>
 #include <godot_cpp/classes/style_box_flat.hpp>
 #include <godot_cpp/classes/text_edit.hpp>
@@ -57,7 +56,6 @@ void SentrySetupFinishPage::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {
 			_copy_button->connect("pressed", callable_mp(this, &SentrySetupFinishPage::_on_copy_pressed));
-			_learn_more->connect("meta_clicked", callable_mp(OS::get_singleton(), &OS::shell_open));
 		} break;
 		case NOTIFICATION_THEME_CHANGED: {
 			_close_hint->add_theme_color_override("font_color", get_theme_color("font_disabled_color", "Editor"));
@@ -97,7 +95,6 @@ void SentrySetupFinishPage::_notification(int p_what) {
 			Ref<StyleBoxEmpty> no_background;
 			no_background.instantiate();
 			_code_samples->add_theme_stylebox_override("tabbar_background", no_background);
-			_learn_more->add_theme_stylebox_override("normal", no_background);
 		} break;
 	}
 }
@@ -140,12 +137,7 @@ SentrySetupFinishPage::SentrySetupFinishPage() {
 
 	_add_section_title("Next steps");
 	_add_text("For more SDK options, open Project Settings and scroll down to the Sentry section.");
-	_learn_more = memnew(RichTextLabel);
-	_learn_more->set_fit_content(true);
-	_learn_more->set_scroll_active(false);
-	_learn_more->set_use_bbcode(true);
-	_learn_more->set_text("To learn more, check out the [url=https://docs.sentry.io/platforms/godot/]official documentation[/url].");
-	_add_aligned(_learn_more);
+	_add_rich_text("To learn more, check out the [url=https://docs.sentry.io/platforms/godot/]official documentation[/url].");
 }
 
 #endif // TOOLS_ENABLED

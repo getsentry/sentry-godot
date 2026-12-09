@@ -3,7 +3,8 @@
 #ifdef TOOLS_ENABLED
 
 #include <godot_cpp/classes/margin_container.hpp>
-#include <godot_cpp/classes/style_box.hpp>
+#include <godot_cpp/classes/os.hpp>
+#include <godot_cpp/classes/style_box_empty.hpp>
 
 void SentrySetupPage::_add_section_title(const String &p_title, Container *p_parent) {
 	Label *title = memnew(Label);
@@ -18,6 +19,17 @@ Label *SentrySetupPage::_add_text(const String &p_text) {
 	label->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	add_child(label);
 	return label;
+}
+
+RichTextLabel *SentrySetupPage::_add_rich_text(const String &p_bbcode) {
+	RichTextLabel *rich_text = memnew(RichTextLabel);
+	rich_text->set_fit_content(true);
+	rich_text->set_scroll_active(false);
+	rich_text->set_use_bbcode(true);
+	rich_text->set_text(p_bbcode);
+	_add_aligned(rich_text);
+	_rich_texts.push_back(rich_text);
+	return rich_text;
 }
 
 LinkButton *SentrySetupPage::_add_link(const String &p_text, const String &p_uri) {
@@ -37,19 +49,32 @@ void SentrySetupPage::_add_aligned(Control *p_control) {
 }
 
 void SentrySetupPage::_notification(int p_what) {
-	if (p_what == NOTIFICATION_THEME_CHANGED) {
-		const Ref<Font> bold = get_theme_font("bold", "EditorFonts");
-		for (Label *title : _section_titles) {
-			title->add_theme_font_override("font", bold);
-		}
-
-		// Align padding in margin containers to theme-defined Label's padding.
-		const int label_margin = get_theme_stylebox("normal", "Label")->get_margin(SIDE_LEFT);
-		for (int i = 0; i < get_child_count(); i++) {
-			if (MarginContainer *margin = Object::cast_to<MarginContainer>(get_child(i))) {
-				margin->add_theme_constant_override("margin_left", label_margin);
+	switch (p_what) {
+		case NOTIFICATION_READY: {
+			for (RichTextLabel *rich_text : _rich_texts) {
+				rich_text->connect("meta_clicked", callable_mp(OS::get_singleton(), &OS::shell_open));
 			}
-		}
+		} break;
+		case NOTIFICATION_THEME_CHANGED: {
+			const Ref<Font> bold = get_theme_font("bold", "EditorFonts");
+			for (Label *title : _section_titles) {
+				title->add_theme_font_override("font", bold);
+			}
+
+			Ref<StyleBoxEmpty> no_background;
+			no_background.instantiate();
+			for (RichTextLabel *rich_text : _rich_texts) {
+				rich_text->add_theme_stylebox_override("normal", no_background);
+			}
+
+			// Align padding in margin containers to theme-defined Label's padding.
+			const int label_margin = get_theme_stylebox("normal", "Label")->get_margin(SIDE_LEFT);
+			for (int i = 0; i < get_child_count(); i++) {
+				if (MarginContainer *margin = Object::cast_to<MarginContainer>(get_child(i))) {
+					margin->add_theme_constant_override("margin_left", label_margin);
+				}
+			}
+		} break;
 	}
 }
 
