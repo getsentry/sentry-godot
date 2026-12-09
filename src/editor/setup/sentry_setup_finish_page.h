@@ -7,6 +7,7 @@
 #include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/syntax_highlighter.hpp>
 #include <godot_cpp/classes/tab_container.hpp>
+#include <godot_cpp/classes/text_edit.hpp>
 
 using namespace godot;
 
@@ -16,10 +17,11 @@ class SentrySetupFinishPage : public SentrySetupPage {
 
 private:
 	TabContainer *_code_samples = nullptr;
+	TextEdit *_csharp_sample = nullptr;
 	Button *_copy_button = nullptr;
 	Label *_close_hint = nullptr;
 
-	void _add_sample(const String &p_scripting_language, const String &p_code, const Ref<SyntaxHighlighter> &p_highlighter = Ref<SyntaxHighlighter>());
+	TextEdit *_add_sample(const String &p_scripting_language, const String &p_code, const Ref<SyntaxHighlighter> &p_highlighter = Ref<SyntaxHighlighter>());
 	void _on_copy_pressed();
 
 protected:
