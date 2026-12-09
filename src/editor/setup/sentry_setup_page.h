@@ -13,6 +13,9 @@ using namespace godot;
 class SentrySetupPage : public VBoxContainer {
 	GDCLASS(SentrySetupPage, VBoxContainer);
 
+private:
+	Vector<Label *> _section_titles;
+
 protected:
 	static void _bind_methods() {
 		ADD_SIGNAL(MethodInfo("status_changed"));
@@ -21,6 +24,7 @@ protected:
 
 	void _emit_status_changed() { emit_signal("status_changed"); }
 
+	void _add_section_title(const String &p_title, Container *p_parent = nullptr);
 	// Adds a label that wraps to the page width.
 	Label *_add_text(const String &p_text);
 	LinkButton *_add_link(const String &p_text, const String &p_uri);

@@ -4,6 +4,7 @@
 
 #include "editor/setup/sentry_setup_connect_page.h"
 #include "editor/setup/sentry_setup_features_page.h"
+#include "editor/setup/sentry_setup_next_steps_page.h"
 #include "editor/setup/sentry_setup_welcome_page.h"
 
 #include <godot_cpp/classes/editor_interface.hpp>
@@ -171,7 +172,7 @@ SentrySetupDialog::SentrySetupDialog() {
 	_pages[PAGE_CONNECT] = memnew(SentrySetupConnectPage);
 	_pages[PAGE_FEATURES] = memnew(SentrySetupFeaturesPage);
 	_pages[PAGE_COMPONENTS] = _components_page;
-	_pages[PAGE_NEXT_STEPS] = memnew(SentrySetupPage);
+	_pages[PAGE_NEXT_STEPS] = memnew(SentrySetupNextStepsPage);
 	for (SentrySetupPage *page : _pages) {
 		page->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 		_page_box->add_child(page);

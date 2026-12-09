@@ -31,7 +31,6 @@ private:
 	Button *_switches[editor::setup::FEATURE_MAX] = {};
 	// Shown muted under or next to a feature, where it has one.
 	Label *_notes[editor::setup::FEATURE_MAX] = {};
-	Vector<Label *> _section_titles;
 	// Shared by descriptions under check boxes, to line them up with the check box text.
 	Ref<StyleBoxEmpty> _description_indent;
 	OptionButton *_screenshot_level = nullptr;
