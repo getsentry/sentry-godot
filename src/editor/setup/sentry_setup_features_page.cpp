@@ -105,8 +105,7 @@ void SentrySetupFeaturesPage::_add_group_section(const String &p_title, const St
 }
 
 void SentrySetupFeaturesPage::_on_switch_toggled(bool p_pressed, int p_feature) {
-	ProjectSettings::get_singleton()->set_setting(get_feature_info(Feature(p_feature)).project_setting, p_pressed);
-	ProjectSettings::get_singleton()->save();
+	set_feature_enabled(Feature(p_feature), p_pressed);
 	if (p_feature == FEATURE_ATTACH_SCREENSHOT) {
 		_screenshot_level->set_disabled(!p_pressed);
 	}
@@ -166,6 +165,9 @@ SentrySetupFeaturesPage::SentrySetupFeaturesPage() {
 	_add_group_section("Application metrics", "Choose which metrics your game sends to Sentry at regular intervals.",
 			FEATURE_FRAME_METRICS, FEATURE_NETWORK_METRICS, DESCRIPTION_INLINE);
 	_add_link("Learn more about Metrics", "https://docs.sentry.io/product/metrics/");
+	_add_group_section("Structured Logs", "Choose which Godot output to send to Sentry as logs.",
+			FEATURE_LOG_ERROR, FEATURE_LOG_MESSAGE, DESCRIPTION_INLINE);
+	_add_link("Learn more about Logs", "https://docs.sentry.io/product/logs/");
 	_add_feature_section(FEATURE_CRASH_REPORTER);
 	_add_feature_section(FEATURE_SEND_DEFAULT_PII);
 }

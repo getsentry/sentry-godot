@@ -19,6 +19,11 @@ enum Feature {
 	FEATURE_ATTACH_LOG,
 	FEATURE_ATTACH_SCENE_TREE,
 	FEATURE_ATTACH_SCREENSHOT,
+	FEATURE_LOG_ERROR,
+	FEATURE_LOG_WARNING,
+	FEATURE_LOG_SCRIPT,
+	FEATURE_LOG_SHADER,
+	FEATURE_LOG_MESSAGE,
 	FEATURE_FRAME_METRICS,
 	FEATURE_RENDERING_METRICS,
 	FEATURE_MEMORY_METRICS,
@@ -33,11 +38,13 @@ struct FeatureInfo {
 	const char *description;
 	const char *project_setting;
 	const char *needed_component_id = nullptr;
+	int setting_flag = 0;
 };
 
 const FeatureInfo &get_feature_info(Feature p_feature);
 
 bool is_feature_enabled(Feature p_feature);
+void set_feature_enabled(Feature p_feature, bool p_enabled);
 
 bool should_show_setup_dialog();
 void set_show_setup_dialog(bool p_show);
