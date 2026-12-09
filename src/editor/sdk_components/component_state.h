@@ -1,3 +1,5 @@
+// Checks whether a component is installed and current, and whether the files it ships exist.
+
 #pragma once
 
 #ifdef TOOLS_ENABLED
@@ -5,6 +7,7 @@
 #include "editor/sdk_components/component_index.h"
 
 #include <godot_cpp/templates/vector.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 
 namespace editor::sdk_components {
@@ -19,6 +22,9 @@ inline bool is_addon_path(const godot::String &p_path) {
 // The record describes the installed version; the index describes the version the SDK expects.
 // Their versions and files may differ.
 Component get_installed_component(const godot::String &p_id);
+
+// Returns the project-relative path of the component's installed record.
+godot::String get_record_path(const godot::String &p_id);
 
 enum class ComponentState {
 	NOT_INSTALLED,
@@ -49,15 +55,15 @@ struct FileCheck {
 	// Explains a status other than OK, for example "Component "Crash handlers" is not installed."
 	godot::String describe() const;
 
-	// Tells how to install the component, or empty if no component ships the file.
+	// Points to the installer dialog, or empty if no component ships the file.
 	godot::String get_install_hint() const;
 };
 
 // Checks that a file exists and, if a component ships it, that the component is installed and current.
 FileCheck check_file(const godot::String &p_path);
 
-// Tells the user how to install or update the given SDK components.
-godot::String make_install_hint(const godot::Vector<Component> &p_components);
+// Points the user to the installer dialog.
+godot::String get_installer_hint();
 
 } // namespace editor::sdk_components
 

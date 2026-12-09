@@ -8,8 +8,9 @@ Sentry helps you track errors and crashes in your Godot games — so you can fin
 2. Create a new Godot project (or select an existing one).
 3. Copy the DSN from **Project Settings > Client Keys (DSN)**.
 4. In Godot editor, open **Project > Project Settings...** and navigate to **Sentry > Options** to paste the DSN.
+5. Open **Project > Tools > Sentry > Manage Components...** and install **Crash handlers**. They are required to capture crashes on Windows and Linux.
 
-5. *(Optional)* You may also turn on **Enable Logs** and **Attach Scene Tree** in the same settings section, and **Attach Screenshot** under **Sentry > Experimental** for richer diagnostics.
+6. *(Optional)* You may also turn on **Enable Logs** and **Attach Scene Tree** in the same settings section, and **Attach Screenshot** under **Sentry > Experimental** for richer diagnostics.
 
 That's it — your game will now send errors and crashes to Sentry.
 
