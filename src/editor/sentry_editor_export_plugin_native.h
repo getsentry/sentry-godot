@@ -17,7 +17,7 @@ private:
 		NATIVE = 1,
 		CRASHPAD = 2,
 	};
-	static constexpr CrashBackend DEFAULT_BACKEND = CrashBackend::CRASHPAD;
+	static constexpr CrashBackend DEFAULT_BACKEND = CrashBackend::NATIVE;
 
 	String _export_path;
 	String _exported_reporter;

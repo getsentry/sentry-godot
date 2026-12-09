@@ -49,7 +49,7 @@ def add_custom_enum_option(name, description, values, default):
 
 
 # Define our custom options.
-add_custom_enum_option("crash_backend", "Desktop crash backend", ("crashpad", "native"), "crashpad")
+add_custom_enum_option("crash_backend", "Desktop crash backend", ("crashpad", "native"), "native")
 add_custom_bool_option("generate_ios_framework", "Generate iOS xcframework from static libraries", False)
 add_custom_bool_option("build_android_lib", "Build Android bridge library", False)
 add_custom_bool_option("separate_debug_symbols", "Separate debug symbols (supported on macOS, iOS, Linux, Android, Web)", True)

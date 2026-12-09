@@ -15,9 +15,9 @@ func test_get_version_info_before_init() -> void:
 	assert_str(version["commit"]).is_not_empty()
 	if OS.has_feature("linux") or OS.has_feature("windows"):
 		assert_str(version["backend"]).is_equal("sentry-native")
-		var expected_variant: String = "sentry_crash_backend_crashpad"
-		if OS.has_feature("sentry_crash_backend_native"):
-			expected_variant = "sentry_crash_backend_native"
+		var expected_variant: String = "sentry_crash_backend_native"
+		if OS.has_feature("sentry_crash_backend_crashpad"):
+			expected_variant = "sentry_crash_backend_crashpad"
 		assert_str(version["variant"]).is_equal(expected_variant)
 	else:
 		var backends: Dictionary = {

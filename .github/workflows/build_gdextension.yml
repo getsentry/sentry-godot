@@ -400,7 +400,7 @@ jobs:
       - name: Compile GDExtension library
         shell: bash
         run: |
-          scons platform=${{matrix.platform}} target=${{matrix.target}} arch=${{matrix.arch}} crash_backend=${{matrix.crash-backend || 'crashpad'}} ${{matrix.scons-flags}}
+          scons platform=${{matrix.platform}} target=${{matrix.target}} arch=${{matrix.arch}} crash_backend=${{matrix.crash-backend || 'native'}} ${{matrix.scons-flags}}
 
       - name: Verify macOS binary compatibility
         if: matrix.platform == 'macos'

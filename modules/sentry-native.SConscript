@@ -38,7 +38,7 @@ if env.get("use_llvm") == True:
 
 # *** Chapter 1: Targets and variables
 
-backend = env.get("crash_backend", ARGUMENTS.get("crash_backend", "crashpad"))
+backend = env.get("crash_backend", ARGUMENTS.get("crash_backend", "native"))
 if backend not in ("crashpad", "native"):
     print("ERROR: crash_backend must be crashpad or native")
     Exit(1)
