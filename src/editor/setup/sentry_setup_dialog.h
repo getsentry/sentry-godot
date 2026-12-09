@@ -52,9 +52,8 @@ protected:
 public:
 	void set_installer(SentryComponentInstaller *p_installer);
 
-	void open(int p_page);
-	// Opens the first step that is not finished, or Welcome when none is.
-	void open_first_unfinished();
+	// Opens the page shown last in this editor session, or Welcome.
+	void open();
 
 	SentrySetupDialog();
 };
