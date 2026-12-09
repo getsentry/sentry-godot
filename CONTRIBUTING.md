@@ -451,6 +451,17 @@ emulator -avd "$(emulator -list-avds | head -n 1)" \
 
 The integration-test script does not start or stop the emulator.
 
+### PR Builds
+
+To test a PR's build without building it yourself, run `scripts/try-ci-build.py <number>`. Without a number, it uses the PR of the current branch. Unlike a local build, the CI build includes the libraries for all platforms, so you can also export to any of them.
+
+The script downloads the PR's latest CI build and sets up a copy of the demo project in `ci_builds/pr_<number>/project`, with components installable from the editor. Your working tree is not changed.
+
+- `--launch` opens that project in the editor. It uses the Godot executable from the `GODOT` environment variable, or `godot` in `PATH`.
+- `--cleanup` deletes the build when you are done. Otherwise it is kept and reused until the PR gets a new build.
+
+Builds are large. To free the space, delete `ci_builds/`, or pass `--launch --cleanup` so that the build is deleted when the editor exits.
+
 ## Components
 
 The addon package contains no executables or debug files. `scripts/package.sh` packages them as components, one release asset per component, named `sentry-godot-<component>-<version>.zip`. Components are defined in `packaging/components.yaml`; to add one, add an entry there.
