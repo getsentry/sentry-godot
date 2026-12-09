@@ -95,7 +95,7 @@ SentrySetupDialog *SentryEditorPlugin::_get_setup_dialog() {
 }
 
 void SentryEditorPlugin::_show_setup() {
-	_get_setup_dialog()->open_first_unfinished();
+	_get_setup_dialog()->open();
 }
 
 void SentryEditorPlugin::_show_setup_on_start() {
@@ -104,7 +104,7 @@ void SentryEditorPlugin::_show_setup_on_start() {
 			editor::setup::is_setup_complete()) {
 		return;
 	}
-	_get_setup_dialog()->open(SentrySetupDialog::PAGE_WELCOME);
+	_get_setup_dialog()->open();
 }
 
 void SentryEditorPlugin::_warn_about_components() {

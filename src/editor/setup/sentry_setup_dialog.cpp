@@ -22,7 +22,6 @@ constexpr const char *PAGE_TITLES[SentrySetupDialog::PAGE_MAX] = {
 	"Finish setup",
 };
 
-constexpr int FIRST_STEP = SentrySetupDialog::PAGE_CONNECT;
 constexpr int LAST_STEP = SentrySetupDialog::PAGE_MAX - 1;
 
 } // unnamed namespace
@@ -92,23 +91,10 @@ void SentrySetupDialog::set_installer(SentryComponentInstaller *p_installer) {
 	_components_page->set_installer(p_installer);
 }
 
-void SentrySetupDialog::open(int p_page) {
+void SentrySetupDialog::open() {
 	const float scale = EditorInterface::get_singleton()->get_editor_scale();
 	popup_centered_clamped(Vector2i(960, 680) * scale, 0.8);
-	_show_page(p_page);
-}
-
-void SentrySetupDialog::open_first_unfinished() {
-	int first_unfinished = PAGE_WELCOME;
-	bool any_finished = false;
-	for (int i = FIRST_STEP; i <= LAST_STEP; i++) {
-		if (_is_page_finished(i)) {
-			any_finished = true;
-		} else if (first_unfinished == PAGE_WELCOME) {
-			first_unfinished = i;
-		}
-	}
-	open(any_finished ? first_unfinished : PAGE_WELCOME);
+	_show_page(_current);
 }
 
 void SentrySetupDialog::_notification(int p_what) {
