@@ -1,4 +1,4 @@
-#include "sentry_setup_next_steps_page.h"
+#include "sentry_setup_finish_page.h"
 
 #ifdef TOOLS_ENABLED
 
@@ -35,7 +35,7 @@ public partial class SentryTest : Node
 
 } // unnamed namespace
 
-void SentrySetupNextStepsPage::_add_sample(const String &p_scripting_language, const String &p_code, const Ref<SyntaxHighlighter> &p_highlighter) {
+void SentrySetupFinishPage::_add_sample(const String &p_scripting_language, const String &p_code, const Ref<SyntaxHighlighter> &p_highlighter) {
 	TextEdit *sample = memnew(TextEdit);
 	sample->set_text(p_code);
 	sample->set_editable(false);
@@ -47,16 +47,16 @@ void SentrySetupNextStepsPage::_add_sample(const String &p_scripting_language, c
 	_code_samples->set_tab_title(_code_samples->get_tab_count() - 1, p_scripting_language);
 }
 
-void SentrySetupNextStepsPage::_on_copy_pressed() {
+void SentrySetupFinishPage::_on_copy_pressed() {
 	const TextEdit *sample = Object::cast_to<TextEdit>(_code_samples->get_current_tab_control());
 	ERR_FAIL_NULL(sample);
 	DisplayServer::get_singleton()->clipboard_set(sample->get_text());
 }
 
-void SentrySetupNextStepsPage::_notification(int p_what) {
+void SentrySetupFinishPage::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {
-			_copy_button->connect("pressed", callable_mp(this, &SentrySetupNextStepsPage::_on_copy_pressed));
+			_copy_button->connect("pressed", callable_mp(this, &SentrySetupFinishPage::_on_copy_pressed));
 			_learn_more->connect("meta_clicked", callable_mp(OS::get_singleton(), &OS::shell_open));
 		} break;
 		case NOTIFICATION_THEME_CHANGED: {
@@ -102,7 +102,7 @@ void SentrySetupNextStepsPage::_notification(int p_what) {
 	}
 }
 
-SentrySetupNextStepsPage::SentrySetupNextStepsPage() {
+SentrySetupFinishPage::SentrySetupFinishPage() {
 	_add_section_title("Verify your setup");
 	_add_text("Copy the test script below.");
 
@@ -138,7 +138,7 @@ SentrySetupNextStepsPage::SentrySetupNextStepsPage() {
 	spacer->set_custom_minimum_size(Vector2(0, 8) * EditorInterface::get_singleton()->get_editor_scale());
 	add_child(spacer);
 
-	_add_section_title("Learn more");
+	_add_section_title("Next steps");
 	_add_text("For more SDK options, open Project Settings and scroll down to the Sentry section.");
 	_learn_more = memnew(RichTextLabel);
 	_learn_more->set_fit_content(true);
