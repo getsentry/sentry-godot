@@ -3,8 +3,12 @@
 #ifdef TOOLS_ENABLED
 
 #include "editor/sdk_components/component_state.h"
+#include "sentry/engine_lifecycle/engine_lifecycle.h"
 
 #include <godot_cpp/classes/project_settings.hpp>
+#include <godot_cpp/classes/reg_ex.hpp>
+#include <godot_cpp/classes/reg_ex_match.hpp>
+#include <godot_cpp/variant/callable_method_pointer.hpp>
 
 using namespace godot;
 using namespace editor::sdk_components;
@@ -12,6 +16,12 @@ using namespace editor::sdk_components;
 namespace editor::setup {
 
 namespace {
+
+Ref<RegEx> _dsn_pattern;
+
+void _clear_dsn_pattern() {
+	_dsn_pattern.unref();
+}
 
 constexpr const char *SHOW_ON_START_SETTING = "sentry/editor/show_setup_on_start";
 
@@ -57,8 +67,16 @@ void set_show_setup_dialog(bool p_show) {
 	settings->save();
 }
 
+bool is_valid_dsn(const String &p_dsn) {
+	if (_dsn_pattern.is_null()) {
+		_dsn_pattern = RegEx::create_from_string(R"(\Ahttps?://[^@/\s?#]+@[^@/\s?#]+/(?:[^\s?#]*/)?[0-9]+\z)");
+		sentry::engine_lifecycle::add_module_termination_callback(callable_mp_static(&_clear_dsn_pattern));
+	}
+	return _dsn_pattern->search(p_dsn).is_valid();
+}
+
 bool is_sentry_project_connected() {
-	return !String(ProjectSettings::get_singleton()->get_setting(DSN_SETTING, String())).strip_edges().is_empty();
+	return is_valid_dsn(String(ProjectSettings::get_singleton()->get_setting(DSN_SETTING, String())).strip_edges());
 }
 
 Feature find_enabled_feature_needing(const String &p_component_id) {

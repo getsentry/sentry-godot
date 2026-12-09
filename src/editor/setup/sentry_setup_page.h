@@ -24,6 +24,8 @@ protected:
 	// Adds a label that wraps to the page width.
 	Label *_add_text(const String &p_text);
 	LinkButton *_add_link(const String &p_text, const String &p_uri);
+	// Adds a control lined up with the labels, which the editor theme pads.
+	void _add_aligned(Control *p_control);
 
 public:
 	virtual bool has_task() const { return false; }

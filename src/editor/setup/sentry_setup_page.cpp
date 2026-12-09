@@ -19,12 +19,14 @@ LinkButton *SentrySetupPage::_add_link(const String &p_text, const String &p_uri
 	link->set_uri(p_uri);
 	link->set_tooltip_text(p_uri);
 	link->set_h_size_flags(SIZE_SHRINK_BEGIN);
-
-	// Align the link with the labels, which the editor theme pads.
-	MarginContainer *margin = memnew(MarginContainer);
-	margin->add_child(link);
-	add_child(margin);
+	_add_aligned(link);
 	return link;
+}
+
+void SentrySetupPage::_add_aligned(Control *p_control) {
+	MarginContainer *margin = memnew(MarginContainer);
+	margin->add_child(p_control);
+	add_child(margin);
 }
 
 void SentrySetupPage::_notification(int p_what) {
