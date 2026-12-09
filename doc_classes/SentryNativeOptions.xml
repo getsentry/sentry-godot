@@ -6,7 +6,7 @@
 	<description>
 		Contains configuration options for the sentry-native SDK, which is used on Linux and Windows. Access this configuration through [member SentryOptions.native].
 		Configure these options in Project Settings under [b]Sentry &gt; Native[/b], or override them in the initialization callback passed to [method SentrySDK.init].
-		On Linux and Windows, the native crash backend is the default. To use Crashpad in an exported game, select [b]Crashpad[/b] under [b]Sentry &gt; Crash Backend[/b] in the Linux or Windows export preset.
+		The native crash backend is the default. To use Crashpad in an exported game, select [b]Crashpad[/b] under [b]Sentry &gt; Crash Backend[/b] in the export preset.
 	</description>
 	<tutorials>
 	</tutorials>
