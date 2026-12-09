@@ -249,7 +249,7 @@ Available presets:
 
 ### Crash Reporter
 
-Testing crash reporter support requires the [Sentry Desktop Crash Reporter](https://github.com/getsentry/sentry-desktop-crash-reporter) executables, which this repository doesn't build. Run `scripts/download-crash-reporter.sh` to download the version pinned in `modules/sentry-crash-reporter.properties` into `project/addons/sentry/crash_reporter/`. CI packages the same folder as the `sentry-godot-crash-reporter-<version>.zip` release asset.
+Testing crash reporter support requires the [Sentry Desktop Crash Reporter](https://github.com/getsentry/sentry-desktop-crash-reporter) executables, which this repository doesn't build. Run `scripts/download-crash-reporter.sh` to download the version pinned in `modules/sentry-crash-reporter.properties` into `project/addons/sentry/crash_reporter/`. CI packages the same folder as the `crash-reporter` component (see [Components](#components)).
 
 ### Local Tests
 
@@ -450,6 +450,14 @@ emulator -avd "$(emulator -list-avds | head -n 1)" \
 ```
 
 The integration-test script does not start or stop the emulator.
+
+## Components
+
+The addon package contains no executables or debug files. `scripts/package.sh` packages them as components, one release asset per component, named `sentry-godot-<component>-<version>.zip`. Components are defined in `packaging/components.yaml`; to add one, add an entry there.
+
+Component zips hold project-relative paths, so unzipping one into the project folder installs it. Each zip also adds a record of what it installs at `addons/sentry/components/<component>.json`: the component's version, and its files, which tells a later update or removal what to delete. The addon package lists the components in `addons/sentry/components/index.json`. This index is generated during packaging and tells the SDK which components and versions to expect.
+
+The export and editor runs compare records with the index and report missing or outdated components. A development tree has no index, so the SDK only checks that the files exist.
 
 ## Releasing
 
