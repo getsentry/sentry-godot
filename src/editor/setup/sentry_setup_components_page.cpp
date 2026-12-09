@@ -93,7 +93,8 @@ void SentrySetupComponentsPage::_notification(int p_what) {
 }
 
 SentrySetupComponentsPage::SentrySetupComponentsPage() {
-	_add_text("Review the selected components, then choose Install. Downloads continue even if you close the wizard.");
+	_add_text("Review the selected components, then click Install. The installer adds the files to the Sentry addon folder. "
+			  "Downloads continue even if you close the wizard.");
 
 	_list = memnew(SentryComponentList);
 	_list->set_selection_mode(true);
