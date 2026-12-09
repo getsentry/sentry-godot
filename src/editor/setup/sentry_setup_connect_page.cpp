@@ -165,8 +165,9 @@ bool SentrySetupConnectPage::_save_dsn(const String &p_dsn) {
 	if (_dsn->get_text().strip_edges() != p_dsn) {
 		_dsn->set_text(p_dsn);
 	}
-	if (_state == SESSION_FAILED && is_valid_dsn(p_dsn)) {
-		// A failed sign-in no longer matters once the project is connected by hand.
+	if (is_valid_dsn(p_dsn)) {
+		// An open or failed sign-in no longer matters once the project is connected.
+		_close_session();
 		_state = SESSION_IDLE;
 	}
 	if (_state == SESSION_IDLE) {
