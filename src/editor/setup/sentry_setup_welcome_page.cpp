@@ -32,8 +32,7 @@ SentrySetupWelcomePage::SentrySetupWelcomePage() {
 			  "choosing features, and installing the components you need. "
 			  "You'll also learn how to send a test event to verify your setup.");
 
-	_add_text("You can skip any step and come back to it later. To change your SDK options, "
-			  "open Project Settings and scroll down to the Sentry section.");
+	_add_text("You can skip any step and come back to it later.");
 
 	_add_link("Official documentation", "https://docs.sentry.io/platforms/godot/");
 

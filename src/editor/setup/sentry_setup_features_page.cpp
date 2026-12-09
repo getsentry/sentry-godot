@@ -35,10 +35,7 @@ SentrySetupFeaturesPage::Section SentrySetupFeaturesPage::_add_section(const Str
 	section.content->add_theme_constant_override("separation", 0);
 	section.row->add_child(section.content);
 
-	Label *title = memnew(Label);
-	title->set_text(p_title);
-	section.content->add_child(title);
-	_section_titles.push_back(title);
+	_add_section_title(p_title, section.content);
 
 	Label *description = memnew(Label);
 	description->set_text(p_description);
@@ -146,11 +143,7 @@ void SentrySetupFeaturesPage::_notification(int p_what) {
 			_screenshot_level->connect("item_selected", callable_mp(this, &SentrySetupFeaturesPage::_on_screenshot_level_selected));
 		} break;
 		case NOTIFICATION_THEME_CHANGED: {
-			const Ref<Font> bold = get_theme_font("bold", "EditorFonts");
 			const Color note_color = get_theme_color("font_disabled_color", "Editor");
-			for (Label *title : _section_titles) {
-				title->add_theme_font_override("font", bold);
-			}
 			for (Label *note : _notes) {
 				if (note) {
 					note->add_theme_color_override("font_color", note_color);
