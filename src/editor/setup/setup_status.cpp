@@ -46,11 +46,12 @@ bool is_auto_open_enabled() {
 	return show_on_start;
 }
 
-void set_auto_open_enabled(bool p_enabled) {
-	ProjectSettings *settings = ProjectSettings::get_singleton();
-	settings->set_setting(SHOW_ON_START_SETTING, p_enabled);
-	settings->set_as_internal(SHOW_ON_START_SETTING, true);
-	settings->save();
+bool set_auto_open_enabled(bool p_enabled) {
+	if (!save_project_setting(SHOW_ON_START_SETTING, p_enabled)) {
+		return false;
+	}
+	ProjectSettings::get_singleton()->set_as_internal(SHOW_ON_START_SETTING, true);
+	return true;
 }
 
 bool is_sentry_project_connected() {
@@ -62,14 +63,18 @@ String get_dsn() {
 }
 
 bool save_dsn(const String &p_dsn) {
-	const String previous_dsn = get_dsn();
-	if (p_dsn == previous_dsn) {
+	return p_dsn == get_dsn() || save_project_setting(DSN_SETTING, p_dsn);
+}
+
+bool save_project_setting(const String &p_name, const Variant &p_value) {
+	ProjectSettings *settings = ProjectSettings::get_singleton();
+	const Variant previous = settings->get_setting(p_name);
+	if (p_value == previous) {
 		return true;
 	}
-	ProjectSettings *settings = ProjectSettings::get_singleton();
-	settings->set_setting(DSN_SETTING, p_dsn);
+	settings->set_setting(p_name, p_value);
 	if (settings->save() != OK) {
-		settings->set_setting(DSN_SETTING, previous_dsn);
+		settings->set_setting(p_name, previous);
 		return false;
 	}
 	return true;

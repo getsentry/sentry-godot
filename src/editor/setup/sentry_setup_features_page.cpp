@@ -3,6 +3,7 @@
 #ifdef TOOLS_ENABLED
 
 #include "editor/sdk_components/component_index.h"
+#include "editor/setup/setup_status.h"
 #include "sentry/level.h"
 
 #include <godot_cpp/classes/check_box.hpp>
@@ -104,7 +105,11 @@ void SentrySetupFeaturesPage::_add_group_section(const String &p_title, const St
 }
 
 void SentrySetupFeaturesPage::_on_switch_toggled(bool p_pressed, int p_feature) {
-	set_feature_enabled(Feature(p_feature), p_pressed);
+	if (!set_feature_enabled(Feature(p_feature), p_pressed)) {
+		_refresh();
+		_show_settings_save_error();
+		return;
+	}
 	// A feature may need a component, which changes whether the components page is finished.
 	_emit_status_changed();
 	if (p_feature == FEATURE_ATTACH_SCREENSHOT) {
@@ -113,8 +118,10 @@ void SentrySetupFeaturesPage::_on_switch_toggled(bool p_pressed, int p_feature) 
 }
 
 void SentrySetupFeaturesPage::_on_screenshot_level_selected(int p_index) {
-	ProjectSettings::get_singleton()->set_setting(SCREENSHOT_LEVEL_SETTING, _screenshot_level->get_item_id(p_index));
-	ProjectSettings::get_singleton()->save();
+	if (!save_project_setting(SCREENSHOT_LEVEL_SETTING, _screenshot_level->get_item_id(p_index))) {
+		_refresh();
+		_show_settings_save_error();
+	}
 }
 
 void SentrySetupFeaturesPage::_refresh() {

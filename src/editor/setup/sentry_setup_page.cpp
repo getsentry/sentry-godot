@@ -2,9 +2,15 @@
 
 #ifdef TOOLS_ENABLED
 
+#include "editor/editor_utils.h"
+
 #include <godot_cpp/classes/margin_container.hpp>
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/style_box_empty.hpp>
+
+void SentrySetupPage::_show_settings_save_error() {
+	editor::show_alert(this, "Sentry Setup", "Could not save this change in Project Settings.");
+}
 
 void SentrySetupPage::_add_section_title(const String &p_title, Container *p_parent) {
 	Label *title = memnew(Label);

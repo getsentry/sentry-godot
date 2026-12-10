@@ -5,7 +5,6 @@
 #include "editor/sdk_components/sentry_component_list.h"
 #include "editor/setup/sentry_setup_page.h"
 
-#include <godot_cpp/classes/accept_dialog.hpp>
 #include <godot_cpp/classes/editor_file_dialog.hpp>
 #include <godot_cpp/classes/menu_button.hpp>
 #include <godot_cpp/templates/hash_map.hpp>
@@ -26,7 +25,6 @@ private:
 	Button *_install_button = nullptr;
 	MenuButton *_install_menu = nullptr;
 	EditorFileDialog *_choose_archive_dialog = nullptr;
-	AcceptDialog *_archive_error_dialog = nullptr;
 	Label *_manage_hint = nullptr;
 	// Component ID => selection state after the user's last toggle in this editor session.
 	HashMap<String, bool> _choices;

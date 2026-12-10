@@ -38,7 +38,7 @@ struct FeatureInfo {
 const FeatureInfo &get_feature_info(Feature p_feature);
 bool is_feature_enabled(Feature p_feature);
 // Writes the feature's project setting and saves the project settings.
-void set_feature_enabled(Feature p_feature, bool p_enabled);
+bool set_feature_enabled(Feature p_feature, bool p_enabled);
 // Returns an enabled feature that needs the component, or FEATURE_NONE.
 Feature find_enabled_feature_needing(const godot::String &p_component_id);
 
