@@ -8,8 +8,8 @@
 
 namespace editor::setup {
 
-bool is_show_on_start_enabled();
-void set_show_on_start_enabled(bool p_show);
+bool should_show_setup_on_start();
+void set_show_setup_on_start(bool p_show);
 
 // Whether the project settings hold a valid DSN.
 bool is_sentry_project_connected();
