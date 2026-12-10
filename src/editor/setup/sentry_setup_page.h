@@ -23,7 +23,7 @@ protected:
 	static void _bind_methods();
 	void _notification(int p_what);
 
-	void _show_settings_save_error();
+	void _show_settings_save_error(const String &p_message = "Could not save this change in Project Settings.");
 	virtual void _refresh() {}
 	void _emit_status_changed() { emit_signal("status_changed"); }
 

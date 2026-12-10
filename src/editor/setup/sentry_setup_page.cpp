@@ -7,9 +7,13 @@
 #include <godot_cpp/classes/margin_container.hpp>
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/style_box_empty.hpp>
+#include <godot_cpp/classes/window.hpp>
 
-void SentrySetupPage::_show_settings_save_error() {
-	editor::show_alert(this, "Sentry Setup", "Could not save this change in Project Settings.");
+void SentrySetupPage::_show_settings_save_error(const String &p_message) {
+	Window *wizard = get_window();
+	if (wizard->is_visible()) {
+		editor::show_alert(wizard, "Sentry Setup", p_message);
+	}
 }
 
 void SentrySetupPage::_add_section_title(const String &p_title, Container *p_parent) {

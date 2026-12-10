@@ -148,6 +148,7 @@ bool SentrySetupConnectPage::_save_dsn(const String &p_dsn) {
 	if (!editor::setup::save_dsn(p_dsn)) {
 		_message = "Could not save the DSN to Project Settings.";
 		_update_status();
+		_show_settings_save_error(_message);
 		return false;
 	}
 	if (_dsn->get_text().strip_edges() != p_dsn) {
