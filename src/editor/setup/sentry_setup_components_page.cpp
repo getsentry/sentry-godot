@@ -67,7 +67,6 @@ void SentrySetupComponentsPage::_update_selection() {
 void SentrySetupComponentsPage::_on_selection_toggled(const String &p_id, bool p_selected) {
 	_choices[p_id] = p_selected;
 	_update_selection();
-	_emit_status_changed();
 }
 
 void SentrySetupComponentsPage::_on_component_changed(const String &p_id) {
@@ -107,7 +106,10 @@ void SentrySetupComponentsPage::_on_archive_selected(const String &p_path) {
 bool SentrySetupComponentsPage::is_finished() const {
 	const ComponentIndex index = ComponentIndex::load();
 	for (const Component &component : index.get_components()) {
-		if (!_is_selected(component) || get_state(component) == ComponentState::INSTALLED) {
+		const ComponentState state = get_state(component);
+		const bool needed = component.required || state == ComponentState::OUTDATED ||
+				find_enabled_feature_needing(component.id) != FEATURE_NONE;
+		if (!needed || state == ComponentState::INSTALLED) {
 			continue;
 		}
 		// A running install counts, so users are not held here while it downloads.
