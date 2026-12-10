@@ -20,7 +20,7 @@ constexpr const char *GDSCRIPT_SAMPLE = R"(extends Node
 
 func _ready() -> void:
     SentrySDK.add_breadcrumb(SentryBreadcrumb.create("World spotted"))
-    push_error("Hello, World!"))";
+    SentrySDK.capture_message("Hello, World!"))";
 
 constexpr const char *CSHARP_SAMPLE = R"(using Godot;
 
@@ -29,7 +29,7 @@ public partial class SentryTest : Node
     public override void _Ready()
     {
         SentrySdk.AddBreadcrumb("World spotted");
-        throw new System.Exception("Hello, World!");
+        SentrySdk.CaptureMessage("Hello, World!");
     }
 })";
 
@@ -37,12 +37,11 @@ Ref<CodeHighlighter> _make_csharp_sample_highlighter(const Ref<EditorSettings> &
 	Ref<CodeHighlighter> highlighter;
 	highlighter.instantiate();
 	const Color keyword_color = p_settings->get_setting("text_editor/theme/highlighting/keyword_color");
-	for (const char *keyword : { "using", "public", "partial", "class", "override", "void", "new" }) {
+	for (const char *keyword : { "using", "public", "partial", "class", "override", "void" }) {
 		highlighter->add_keyword_color(keyword, keyword_color);
 	}
-	highlighter->add_keyword_color("throw", p_settings->get_setting("text_editor/theme/highlighting/control_flow_keyword_color"));
 	const Color type_color = p_settings->get_setting("text_editor/theme/highlighting/engine_type_color");
-	for (const char *type : { "Node", "SentryTest", "SentrySdk", "Exception" }) {
+	for (const char *type : { "Node", "SentryTest", "SentrySdk" }) {
 		highlighter->add_keyword_color(type, type_color);
 	}
 	highlighter->set_function_color(p_settings->get_setting("text_editor/theme/highlighting/function_color"));
