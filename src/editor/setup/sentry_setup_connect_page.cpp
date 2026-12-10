@@ -190,7 +190,10 @@ void SentrySetupConnectPage::_on_request_completed(int p_result, int p_response_
 				return;
 			}
 			_session_hash = hash;
-			OS::get_singleton()->shell_open(SESSION_PAGE_URL + _session_hash + "/");
+			if (OS::get_singleton()->shell_open(SESSION_PAGE_URL + _session_hash + "/") != OK) {
+				_fail_session("Could not open your browser. Retry or paste your DSN below.");
+				return;
+			}
 			_set_state(SESSION_WAITING_FOR_BROWSER, "Waiting for you to finish signing in...");
 			_poll_timer->start();
 		} break;
