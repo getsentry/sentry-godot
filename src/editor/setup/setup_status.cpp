@@ -54,10 +54,6 @@ bool set_auto_open_enabled(bool p_enabled) {
 	return true;
 }
 
-bool is_sentry_project_connected() {
-	return is_valid_dsn(get_dsn());
-}
-
 String get_dsn() {
 	return String(ProjectSettings::get_singleton()->get_setting(DSN_SETTING, String())).strip_edges();
 }
