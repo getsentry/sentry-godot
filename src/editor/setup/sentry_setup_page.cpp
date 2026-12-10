@@ -48,6 +48,15 @@ void SentrySetupPage::_add_aligned(Control *p_control) {
 	add_child(margin);
 }
 
+void SentrySetupPage::open() {
+	_opened = true;
+	_refresh();
+}
+
+void SentrySetupPage::_bind_methods() {
+	ADD_SIGNAL(MethodInfo("status_changed"));
+}
+
 void SentrySetupPage::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {

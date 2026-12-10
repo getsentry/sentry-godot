@@ -21,6 +21,7 @@ private:
 	// Component ID => selection state after the user's last toggle in this editor session.
 	HashMap<String, bool> _choices;
 
+	// A locked component is always selected: it is either required or already installed.
 	bool _is_locked(const editor::sdk_components::Component &p_component) const;
 	bool _is_selected(const editor::sdk_components::Component &p_component) const;
 	void _update_selection();
@@ -33,12 +34,13 @@ protected:
 	static void _bind_methods() {}
 	void _notification(int p_what);
 
+	virtual void _refresh() override;
+
 public:
 	virtual String get_title() const override { return "Install components"; }
-	virtual bool has_task() const override { return true; }
-	// Done when every ticked component is installed and current.
-	virtual bool is_task_finished() const override;
-	virtual void refresh() override;
+	virtual bool is_required() const override { return true; }
+	// Finished when every selected component is installed and current, or being installed.
+	virtual bool is_finished() const override;
 
 	void set_installer(SentryComponentInstaller *p_installer);
 

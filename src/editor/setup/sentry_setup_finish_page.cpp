@@ -72,12 +72,28 @@ void SentrySetupFinishPage::_on_copy_pressed() {
 	DisplayServer::get_singleton()->clipboard_set(sample->get_text());
 }
 
+void SentrySetupFinishPage::set_unfinished_steps(const PackedStringArray &p_titles) {
+	_alert->set_visible(!p_titles.is_empty());
+	_alert_text->set_text(vformat("Setup is not complete, so Sentry may not work as expected. Steps required: %s.", String(", ").join(p_titles)));
+}
+
 void SentrySetupFinishPage::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {
 			_copy_button->connect("pressed", callable_mp(this, &SentrySetupFinishPage::_on_copy_pressed));
 		} break;
 		case NOTIFICATION_THEME_CHANGED: {
+			const float scale = EditorInterface::get_singleton()->get_editor_scale();
+			const Color warning_color = get_theme_color("warning_color", "Editor");
+			Ref<StyleBoxFlat> alert_style;
+			alert_style.instantiate();
+			alert_style->set_bg_color(Color(warning_color, 0.12));
+			alert_style->set_border_color(Color(warning_color, 0.6));
+			alert_style->set_border_width_all(Math::round(scale));
+			alert_style->set_corner_radius_all(4 * scale);
+			alert_style->set_content_margin_all(10 * scale);
+			_alert->add_theme_stylebox_override("panel", alert_style);
+			_alert_icon->set_texture(get_theme_icon("StatusWarning", "EditorIcons"));
 			_close_hint->add_theme_color_override("font_color", get_theme_color("font_disabled_color", "Editor"));
 			const Ref<Font> code_font = get_theme_font("source", "EditorFonts");
 			const int code_font_size = get_theme_font_size("source_size", "EditorFonts");
@@ -124,6 +140,23 @@ void SentrySetupFinishPage::_notification(int p_what) {
 }
 
 SentrySetupFinishPage::SentrySetupFinishPage() {
+	_alert = memnew(PanelContainer);
+	_alert->hide();
+	_add_aligned(_alert);
+
+	HBoxContainer *alert_row = memnew(HBoxContainer);
+	alert_row->add_theme_constant_override("separation", 8 * EditorInterface::get_singleton()->get_editor_scale());
+	_alert->add_child(alert_row);
+
+	_alert_icon = memnew(TextureRect);
+	_alert_icon->set_stretch_mode(TextureRect::STRETCH_KEEP_CENTERED);
+	alert_row->add_child(_alert_icon);
+
+	_alert_text = memnew(Label);
+	_alert_text->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
+	_alert_text->set_h_size_flags(SIZE_EXPAND_FILL);
+	alert_row->add_child(_alert_text);
+
 	_add_section_title("Verify your setup");
 	_add_text("Copy the test script below.");
 

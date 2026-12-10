@@ -3,7 +3,7 @@
 #ifdef TOOLS_ENABLED
 
 #include "editor/setup/sentry_setup_page.h"
-#include "editor/setup/setup_status.h"
+#include "editor/setup/setup_features.h"
 
 #include <godot_cpp/classes/check_button.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
@@ -51,9 +51,10 @@ protected:
 	static void _bind_methods() {}
 	void _notification(int p_what);
 
+	virtual void _refresh() override;
+
 public:
 	virtual String get_title() const override { return "Enable features"; }
-	virtual void refresh() override;
 
 	SentrySetupFeaturesPage();
 };

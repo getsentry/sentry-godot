@@ -106,10 +106,11 @@ void SentrySetupFeaturesPage::_add_group_section(const String &p_title, const St
 
 void SentrySetupFeaturesPage::_on_switch_toggled(bool p_pressed, int p_feature) {
 	set_feature_enabled(Feature(p_feature), p_pressed);
+	// A feature may need a component, which changes whether the components page is finished.
+	_emit_status_changed();
 	if (p_feature == FEATURE_ATTACH_SCREENSHOT) {
 		_screenshot_level->set_disabled(!p_pressed);
 	}
-	_emit_status_changed();
 }
 
 void SentrySetupFeaturesPage::_on_screenshot_level_selected(int p_index) {
@@ -117,7 +118,7 @@ void SentrySetupFeaturesPage::_on_screenshot_level_selected(int p_index) {
 	ProjectSettings::get_singleton()->save();
 }
 
-void SentrySetupFeaturesPage::refresh() {
+void SentrySetupFeaturesPage::_refresh() {
 	const ComponentIndex index = ComponentIndex::load();
 	for (int i = 0; i < FEATURE_MAX; i++) {
 		_switches[i]->set_pressed_no_signal(is_feature_enabled(Feature(i)));

@@ -21,9 +21,10 @@ protected:
 	static void _bind_methods() {}
 	void _notification(int p_what);
 
+	virtual void _refresh() override;
+
 public:
 	virtual String get_title() const override { return "Welcome"; }
-	virtual void refresh() override;
 
 	SentrySetupWelcomePage();
 };

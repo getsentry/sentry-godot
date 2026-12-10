@@ -66,6 +66,7 @@
 #include "editor/sentry_editor_export_plugin_unix.h"
 #include "editor/sentry_editor_export_plugin_web.h"
 #include "editor/sentry_editor_plugin.h"
+#include "editor/setup/sentry_setup_components_page.h"
 #include "editor/setup/sentry_setup_connect_page.h"
 #include "editor/setup/sentry_setup_dialog.h"
 #include "editor/setup/sentry_setup_features_page.h"
