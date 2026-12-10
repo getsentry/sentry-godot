@@ -25,7 +25,6 @@ constexpr editor::setup::FeatureInfo FEATURE_INFO[editor::setup::FEATURE_MAX] = 
 	{ "Memory metrics", "Memory usage, object count, and node count", "sentry/auto_metrics/memory_metrics/enabled" },
 	{ "Network metrics", "Peer count and, with ENet, ping and traffic rates", "sentry/auto_metrics/network_metrics/enabled" },
 	{ "Crash reporter", "On Windows and Linux, let players review a crash report, add a comment, and send it to Sentry.", "sentry/crash_reporter/enabled", "crash-reporter" },
-	{ "Send default PII", "Include the player's IP address with events. On dedicated servers, also include the host name. This setting is off by default.", "sentry/options/send_default_pii" },
 };
 
 } // unnamed namespace
