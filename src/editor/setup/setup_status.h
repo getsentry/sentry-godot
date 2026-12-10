@@ -4,14 +4,17 @@
 
 #ifdef TOOLS_ENABLED
 
-#include <godot_cpp/variant/string.hpp>
+#include <godot_cpp/variant/variant.hpp>
 
 namespace editor::setup {
 
 // Whether the setup dialog may open by itself when the editor starts.
 // The user turns this off on the Welcome page; it is stored in the project settings.
 bool is_auto_open_enabled();
-void set_auto_open_enabled(bool p_enabled);
+bool set_auto_open_enabled(bool p_enabled);
+
+// Restores the previous value if the project settings cannot be saved.
+bool save_project_setting(const godot::String &p_name, const godot::Variant &p_value);
 
 // Checks the DSN format only.
 bool is_valid_dsn(const godot::String &p_dsn);

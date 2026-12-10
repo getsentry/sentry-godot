@@ -23,7 +23,6 @@ private:
 	Button *_install_from_file_button = nullptr;
 	Label *_section_label = nullptr;
 	EditorFileDialog *_choose_archive_dialog = nullptr;
-	AcceptDialog *_archive_error_dialog = nullptr;
 
 	void _show_choose_archive_dialog();
 	void _on_archive_selected(const String &p_path);

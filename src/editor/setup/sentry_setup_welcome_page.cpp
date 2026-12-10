@@ -7,7 +7,10 @@
 #include <godot_cpp/classes/h_box_container.hpp>
 
 void SentrySetupWelcomePage::_on_dont_show_toggled(bool p_pressed) {
-	editor::setup::set_auto_open_enabled(!p_pressed);
+	if (!editor::setup::set_auto_open_enabled(!p_pressed)) {
+		_refresh();
+		_show_settings_save_error();
+	}
 }
 
 void SentrySetupWelcomePage::_refresh() {

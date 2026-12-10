@@ -2,6 +2,7 @@
 
 #ifdef TOOLS_ENABLED
 
+#include "editor/setup/setup_status.h"
 #include "sentry/godot_error_types.h"
 
 #include <godot_cpp/classes/project_settings.hpp>
@@ -43,17 +44,18 @@ bool is_feature_enabled(Feature p_feature) {
 	return info.setting_flag ? (int64_t(value) & info.setting_flag) != 0 : bool(value);
 }
 
-void set_feature_enabled(Feature p_feature, bool p_enabled) {
-	ERR_FAIL_INDEX(p_feature, FEATURE_MAX);
+bool set_feature_enabled(Feature p_feature, bool p_enabled) {
+	ERR_FAIL_INDEX_V(p_feature, FEATURE_MAX, false);
 	const FeatureInfo &info = get_feature_info(p_feature);
 	ProjectSettings *settings = ProjectSettings::get_singleton();
 	if (info.setting_flag) {
 		const int64_t mask = settings->get_setting(info.project_setting, 0);
-		settings->set_setting(info.project_setting, p_enabled ? mask | info.setting_flag : mask & ~int64_t(info.setting_flag));
-	} else {
-		settings->set_setting(info.project_setting, p_enabled);
+		const int64_t updated_mask = p_enabled
+				? mask | info.setting_flag
+				: mask & ~int64_t(info.setting_flag);
+		return save_project_setting(info.project_setting, updated_mask);
 	}
-	settings->save();
+	return save_project_setting(info.project_setting, p_enabled);
 }
 
 Feature find_enabled_feature_needing(const String &p_component_id) {
