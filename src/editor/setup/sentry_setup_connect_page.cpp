@@ -154,7 +154,7 @@ bool SentrySetupConnectPage::_save_dsn(const String &p_dsn) {
 	if (_dsn->get_text().strip_edges() != p_dsn) {
 		_dsn->set_text(p_dsn);
 	}
-	if (editor::setup::is_sentry_project_connected()) {
+	if (editor::setup::is_valid_dsn(p_dsn)) {
 		// An open or failed sign-in no longer matters once the project is connected.
 		_close_session();
 		_state = SESSION_IDLE;
@@ -241,7 +241,7 @@ void SentrySetupConnectPage::_on_dsn_editing_toggled(bool p_editing) {
 }
 
 bool SentrySetupConnectPage::is_finished() const {
-	return editor::setup::is_sentry_project_connected();
+	return editor::setup::is_valid_dsn(editor::setup::get_dsn());
 }
 
 void SentrySetupConnectPage::_refresh() {

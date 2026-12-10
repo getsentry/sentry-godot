@@ -18,8 +18,6 @@ bool save_project_setting(const godot::String &p_name, const godot::Variant &p_v
 
 // Checks the DSN format only.
 bool is_valid_dsn(const godot::String &p_dsn);
-// Whether the project settings hold a valid DSN.
-bool is_sentry_project_connected();
 // Returns the DSN in the project settings, without surrounding whitespace.
 godot::String get_dsn();
 // Saves the DSN to the project settings. Returns false if saving failed.
