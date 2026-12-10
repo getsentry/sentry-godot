@@ -170,7 +170,6 @@ SentrySetupFeaturesPage::SentrySetupFeaturesPage() {
 			FEATURE_LOG_ERROR, FEATURE_LOG_MESSAGE, DESCRIPTION_INLINE);
 	_add_link("Learn more about Logs", "https://docs.sentry.io/product/logs/");
 	_add_feature_section(FEATURE_CRASH_REPORTER);
-	_add_feature_section(FEATURE_SEND_DEFAULT_PII);
 }
 
 #endif // TOOLS_ENABLED
