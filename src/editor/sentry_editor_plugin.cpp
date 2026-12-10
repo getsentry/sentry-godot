@@ -100,7 +100,7 @@ void SentryEditorPlugin::_show_setup() {
 
 void SentryEditorPlugin::_show_setup_on_start() {
 	if (DisplayServer::get_singleton()->get_name() == "headless" ||
-			!editor::setup::should_show_setup_on_start() ||
+			!editor::setup::is_auto_open_enabled() ||
 			editor::setup::is_setup_complete()) {
 		return;
 	}
