@@ -236,7 +236,6 @@ void SentrySetupConnectPage::_on_dsn_editing_toggled(bool p_editing) {
 	const String dsn = _dsn->get_text().strip_edges();
 	if (dsn != editor::setup::get_dsn() && (dsn.is_empty() || editor::setup::is_valid_dsn(dsn))) {
 		_save_dsn(dsn);
-		print_line("dsn saved");
 	}
 }
 
