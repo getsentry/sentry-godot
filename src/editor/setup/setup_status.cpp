@@ -58,7 +58,7 @@ bool _are_components_ready() {
 
 namespace editor::setup {
 
-bool is_show_on_start_enabled() {
+bool should_show_setup_on_start() {
 	ProjectSettings *settings = ProjectSettings::get_singleton();
 	const bool show_on_start = settings->get_setting(SHOW_ON_START_SETTING, true);
 	if (settings->has_setting(SHOW_ON_START_SETTING)) {
@@ -68,7 +68,7 @@ bool is_show_on_start_enabled() {
 	return show_on_start;
 }
 
-void set_show_on_start_enabled(bool p_show) {
+void set_show_setup_on_start(bool p_show) {
 	ProjectSettings *settings = ProjectSettings::get_singleton();
 	settings->set_setting(SHOW_ON_START_SETTING, p_show);
 	settings->set_as_internal(SHOW_ON_START_SETTING, true);
