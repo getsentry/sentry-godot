@@ -24,18 +24,17 @@ constexpr const char *SHOW_ON_START_SETTING = "sentry/editor/show_setup_on_start
 //       so the editor plugin code could reuse it.
 constexpr const char *DSN_SETTING = "sentry/options/dsn";
 
-// Checks the DSN format only.
-bool _is_valid_dsn(const String &p_dsn) {
+} // unnamed namespace
+
+namespace editor::setup {
+
+bool is_valid_dsn(const String &p_dsn) {
 	if (_dsn_pattern.is_null()) {
 		_dsn_pattern = RegEx::create_from_string(R"(\Ahttps?://[^@/\s?#]+@[^@/\s?#]+/(?:[^\s?#]*/)?[0-9]+\z)");
 		sentry::engine_lifecycle::add_module_termination_callback(callable_mp_static(&_clear_dsn_pattern));
 	}
 	return _dsn_pattern->search(p_dsn).is_valid();
 }
-
-} // unnamed namespace
-
-namespace editor::setup {
 
 bool is_auto_open_enabled() {
 	ProjectSettings *settings = ProjectSettings::get_singleton();
@@ -55,7 +54,7 @@ void set_auto_open_enabled(bool p_enabled) {
 }
 
 bool is_sentry_project_connected() {
-	return _is_valid_dsn(get_dsn());
+	return is_valid_dsn(get_dsn());
 }
 
 String get_dsn() {

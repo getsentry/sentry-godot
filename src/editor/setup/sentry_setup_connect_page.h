@@ -42,7 +42,7 @@ private:
 
 	void _set_state(SessionState p_state, const String &p_message = String());
 	void _update_status();
-	void _update_choose_project_button();
+	void _update_choose_project_button(bool p_dsn_valid);
 
 	void _start_session();
 	void _fail_session(const String &p_reason);
@@ -54,7 +54,7 @@ private:
 
 	void _on_choose_project_pressed();
 	void _on_request_completed(int p_result, int p_response_code, const PackedStringArray &p_headers, const PackedByteArray &p_body);
-	void _on_dsn_changed(const String &p_text);
+	void _on_dsn_editing_toggled(bool p_editing);
 
 protected:
 	static void _bind_methods() {}

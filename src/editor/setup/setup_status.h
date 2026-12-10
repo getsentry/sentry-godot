@@ -13,6 +13,8 @@ namespace editor::setup {
 bool is_auto_open_enabled();
 void set_auto_open_enabled(bool p_enabled);
 
+// Checks the DSN format only.
+bool is_valid_dsn(const godot::String &p_dsn);
 // Whether the project settings hold a valid DSN.
 bool is_sentry_project_connected();
 // Returns the DSN in the project settings, without surrounding whitespace.

@@ -9,6 +9,7 @@
 #include <godot_cpp/classes/editor_settings.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
 #include <godot_cpp/classes/http_client.hpp>
+#include <godot_cpp/classes/input.hpp>
 #include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/texture2d.hpp>
@@ -70,8 +71,8 @@ void SentrySetupConnectPage::_set_state(SessionState p_state, const String &p_me
 }
 
 void SentrySetupConnectPage::_update_status() {
-	const String dsn = editor::setup::get_dsn();
-	const bool connected = editor::setup::is_sentry_project_connected();
+	const String dsn = _dsn->get_text().strip_edges();
+	const bool valid = editor::setup::is_valid_dsn(dsn);
 	const bool session_open = _state == SESSION_STARTING || _state == SESSION_WAITING_FOR_BROWSER;
 
 	_status->set_text(_message);
@@ -80,14 +81,13 @@ void SentrySetupConnectPage::_update_status() {
 	} else {
 		_status->add_theme_color_override("font_color", get_theme_color("error_color", "Editor"));
 	}
-	_dsn->set_right_icon(connected ? get_theme_icon("StatusSuccess", "EditorIcons") : Ref<Texture2D>());
-	_dsn_warning->set_visible(!dsn.is_empty() && !connected);
-	_update_choose_project_button();
+	_dsn->set_right_icon(valid ? get_theme_icon("StatusSuccess", "EditorIcons") : Ref<Texture2D>());
+	_dsn_warning->set_visible(!dsn.is_empty() && !valid);
+	_update_choose_project_button(valid);
 }
 
-void SentrySetupConnectPage::_update_choose_project_button() {
-	const bool connected = editor::setup::is_sentry_project_connected();
-	if (!connected && _state == SESSION_IDLE) {
+void SentrySetupConnectPage::_update_choose_project_button(bool p_dsn_valid) {
+	if (!p_dsn_valid && _state == SESSION_IDLE) {
 		_choose_project_button->add_theme_color_override("font_color", get_theme_color("accent_color", "Editor"));
 	} else {
 		_choose_project_button->remove_theme_color_override("font_color");
@@ -224,8 +224,20 @@ void SentrySetupConnectPage::_on_request_completed(int p_result, int p_response_
 	}
 }
 
-void SentrySetupConnectPage::_on_dsn_changed(const String &p_text) {
-	_save_dsn(p_text.strip_edges());
+void SentrySetupConnectPage::_on_dsn_editing_toggled(bool p_editing) {
+	if (p_editing) {
+		return;
+	}
+	if (Input::get_singleton()->is_action_pressed("ui_cancel")) {
+		// ESC closes the dialog, so discard the pending DSN edit.
+		_refresh();
+		return;
+	}
+	const String dsn = _dsn->get_text().strip_edges();
+	if (dsn != editor::setup::get_dsn() && (dsn.is_empty() || editor::setup::is_valid_dsn(dsn))) {
+		_save_dsn(dsn);
+		print_line("dsn saved");
+	}
 }
 
 bool SentrySetupConnectPage::is_finished() const {
@@ -250,7 +262,8 @@ void SentrySetupConnectPage::_notification(int p_what) {
 			_choose_project_button->connect("pressed", callable_mp(this, &SentrySetupConnectPage::_on_choose_project_pressed));
 			_http->connect("request_completed", callable_mp(this, &SentrySetupConnectPage::_on_request_completed));
 			_poll_timer->connect("timeout", callable_mp(this, &SentrySetupConnectPage::_poll_session));
-			_dsn->connect("text_changed", callable_mp(this, &SentrySetupConnectPage::_on_dsn_changed));
+			_dsn->connect("text_changed", callable_mp(this, &SentrySetupConnectPage::_update_status).unbind(1));
+			_dsn->connect("editing_toggled", callable_mp(this, &SentrySetupConnectPage::_on_dsn_editing_toggled));
 		} break;
 	}
 }
