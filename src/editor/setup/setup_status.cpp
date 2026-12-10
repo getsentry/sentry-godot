@@ -2,9 +2,6 @@
 
 #ifdef TOOLS_ENABLED
 
-#include "editor/sdk_components/component_index.h"
-#include "editor/sdk_components/component_state.h"
-#include "editor/setup/setup_features.h"
 #include "sentry/engine_lifecycle/engine_lifecycle.h"
 
 #include <godot_cpp/classes/project_settings.hpp>
@@ -12,8 +9,6 @@
 #include <godot_cpp/classes/reg_ex_match.hpp>
 
 using namespace godot;
-using namespace editor::sdk_components;
-using namespace editor::setup;
 
 namespace {
 
@@ -36,22 +31,6 @@ bool _is_valid_dsn(const String &p_dsn) {
 		sentry::engine_lifecycle::add_module_termination_callback(callable_mp_static(&_clear_dsn_pattern));
 	}
 	return _dsn_pattern->search(p_dsn).is_valid();
-}
-
-// Returns true if all installed components are up to date and all components required by
-// the SDK or an enabled feature are installed.
-bool _are_components_ready() {
-	const ComponentIndex index = ComponentIndex::load();
-	for (const Component &component : index.get_components()) {
-		const ComponentState state = get_state(component);
-		const bool wanted = component.required ||
-				state != ComponentState::NOT_INSTALLED ||
-				find_enabled_feature_needing(component.id) != FEATURE_NONE;
-		if (wanted && state != ComponentState::INSTALLED) {
-			return false;
-		}
-	}
-	return true;
 }
 
 } // unnamed namespace
@@ -95,10 +74,6 @@ bool save_dsn(const String &p_dsn) {
 		return false;
 	}
 	return true;
-}
-
-bool is_setup_complete() {
-	return is_sentry_project_connected() && _are_components_ready();
 }
 
 } // namespace editor::setup

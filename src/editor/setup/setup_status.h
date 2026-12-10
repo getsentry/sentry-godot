@@ -20,9 +20,6 @@ godot::String get_dsn();
 // Saves the DSN to the project settings. Returns false if saving failed.
 bool save_dsn(const godot::String &p_dsn);
 
-// Whether the required setup steps are done, judged from the project alone.
-bool is_setup_complete();
-
 } // namespace editor::setup
 
 #endif // TOOLS_ENABLED

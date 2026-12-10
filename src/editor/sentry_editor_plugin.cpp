@@ -101,7 +101,7 @@ void SentryEditorPlugin::_show_setup() {
 void SentryEditorPlugin::_show_setup_on_start() {
 	if (DisplayServer::get_singleton()->get_name() != "headless" &&
 			editor::setup::is_auto_open_enabled() &&
-			!editor::setup::is_setup_complete()) {
+			editor::setup::get_dsn().is_empty()) {
 		_get_setup_dialog()->open();
 	}
 }
