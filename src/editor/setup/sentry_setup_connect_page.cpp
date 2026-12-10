@@ -16,6 +16,8 @@
 namespace {
 
 // The editor creates a session and polls it for projects while the user signs in through the browser.
+// Caveat: Selecting a project also creates an org:ci token, though we currently only need the DSN.
+// Deleting the wizard session leaves the token active and orphaned.
 constexpr const char *SESSION_API_URL = "https://sentry.io/api/0/wizard/";
 constexpr const char *SESSION_PAGE_URL = "https://sentry.io/account/settings/wizard/";
 // The wizard API returns HTTP 400 while browser sign-in is pending.
