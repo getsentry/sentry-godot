@@ -3,6 +3,7 @@
 #ifdef TOOLS_ENABLED
 
 #include "editor/res/sentry_logo_wordmark.svg.gen.h"
+#include "editor/setup/sentry_setup_components_page.h"
 #include "editor/setup/sentry_setup_connect_page.h"
 #include "editor/setup/sentry_setup_features_page.h"
 #include "editor/setup/sentry_setup_finish_page.h"
@@ -23,23 +24,29 @@ constexpr int LAST_STEP = SentrySetupDialog::PAGE_MAX - 1;
 
 } // unnamed namespace
 
-bool SentrySetupDialog::_is_page_finished(int p_page) const {
-	const SentrySetupPage *page = _pages[p_page];
-	return page->has_task() ? page->is_task_finished() : _opened[p_page];
-}
-
 void SentrySetupDialog::_show_page(int p_page) {
 	ERR_FAIL_INDEX(p_page, PAGE_MAX);
 	_current = p_page;
 	for (int i = 0; i < PAGE_MAX; i++) {
 		_pages[i]->set_visible(i == p_page);
 	}
-	_pages[p_page]->refresh();
+	_pages[p_page]->open();
 	_heading->set_text(_pages[p_page]->get_title());
 
-	_opened[p_page] = true;
-	_update_page_list();
+	_update_progress();
 	_update_buttons();
+}
+
+void SentrySetupDialog::_update_progress() {
+	_update_page_list();
+
+	PackedStringArray unfinished;
+	for (const SentrySetupPage *page : _pages) {
+		if (page->is_required() && !page->is_finished()) {
+			unfinished.push_back(page->get_title());
+		}
+	}
+	_finish_page->set_unfinished_steps(unfinished);
 }
 
 void SentrySetupDialog::_update_page_list() {
@@ -51,7 +58,7 @@ void SentrySetupDialog::_update_page_list() {
 	const Ref<Texture2D> pending_icon = get_theme_icon("GuiRadioUnchecked", "EditorIcons");
 	for (int i = 0; i < PAGE_MAX; i++) {
 		Ref<Texture2D> icon = pending_icon;
-		if (_is_page_finished(i)) {
+		if (_pages[i]->is_finished()) {
 			icon = finished_icon;
 		} else if (i == _current) {
 			icon = current_icon;
@@ -101,7 +108,7 @@ void SentrySetupDialog::_notification(int p_what) {
 			_back_button->connect("pressed", callable_mp(this, &SentrySetupDialog::_on_back_pressed));
 			_page_list->connect("item_selected", callable_mp(this, &SentrySetupDialog::_on_page_selected));
 			for (SentrySetupPage *page : _pages) {
-				page->connect("status_changed", callable_mp(this, &SentrySetupDialog::_update_page_list));
+				page->connect("status_changed", callable_mp(this, &SentrySetupDialog::_update_progress));
 			}
 		} break;
 		case NOTIFICATION_THEME_CHANGED: {
@@ -164,11 +171,12 @@ SentrySetupDialog::SentrySetupDialog() {
 	scroll->add_child(_page_box);
 
 	_components_page = memnew(SentrySetupComponentsPage);
+	_finish_page = memnew(SentrySetupFinishPage);
 	_pages[PAGE_WELCOME] = memnew(SentrySetupWelcomePage);
 	_pages[PAGE_CONNECT] = memnew(SentrySetupConnectPage);
 	_pages[PAGE_FEATURES] = memnew(SentrySetupFeaturesPage);
 	_pages[PAGE_COMPONENTS] = _components_page;
-	_pages[PAGE_FINISH] = memnew(SentrySetupFinishPage);
+	_pages[PAGE_FINISH] = _finish_page;
 	for (SentrySetupPage *page : _pages) {
 		page->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 		_page_list->add_item(page->get_title());

@@ -60,11 +60,12 @@ protected:
 	static void _bind_methods() {}
 	void _notification(int p_what);
 
+	virtual void _refresh() override;
+
 public:
 	virtual String get_title() const override { return "Connect project"; }
-	virtual bool has_task() const override { return true; }
-	virtual bool is_task_finished() const override;
-	virtual void refresh() override;
+	virtual bool is_required() const override { return true; }
+	virtual bool is_finished() const override;
 
 	SentrySetupConnectPage();
 };

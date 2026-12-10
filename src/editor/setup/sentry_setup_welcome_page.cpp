@@ -7,11 +7,11 @@
 #include <godot_cpp/classes/h_box_container.hpp>
 
 void SentrySetupWelcomePage::_on_dont_show_toggled(bool p_pressed) {
-	editor::setup::set_show_setup_dialog(!p_pressed);
+	editor::setup::set_show_on_start_enabled(!p_pressed);
 }
 
-void SentrySetupWelcomePage::refresh() {
-	_dont_show_check->set_pressed_no_signal(!editor::setup::should_show_setup_dialog());
+void SentrySetupWelcomePage::_refresh() {
+	_dont_show_check->set_pressed_no_signal(!editor::setup::is_show_on_start_enabled());
 }
 
 void SentrySetupWelcomePage::_notification(int p_what) {

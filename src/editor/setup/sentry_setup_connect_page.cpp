@@ -11,10 +11,7 @@
 #include <godot_cpp/classes/http_client.hpp>
 #include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/os.hpp>
-#include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/texture2d.hpp>
-
-using namespace editor::setup;
 
 namespace {
 
@@ -38,10 +35,6 @@ bool _is_valid_session_hash(const String &p_hash) {
 		}
 	}
 	return true;
-}
-
-String _get_saved_dsn() {
-	return String(ProjectSettings::get_singleton()->get_setting(DSN_SETTING, String())).strip_edges();
 }
 
 // Returns the DSN of the project the user picked in the browser, or an empty string if the response has none.
@@ -75,8 +68,8 @@ void SentrySetupConnectPage::_set_state(SessionState p_state, const String &p_me
 }
 
 void SentrySetupConnectPage::_update_status() {
-	const String dsn = _get_saved_dsn();
-	const bool valid = is_valid_dsn(dsn);
+	const String dsn = editor::setup::get_dsn();
+	const bool valid = editor::setup::is_sentry_project_connected();
 	const bool session_open = _state == SESSION_STARTING || _state == SESSION_WAITING_FOR_BROWSER;
 
 	_status->set_text(_message);
@@ -91,7 +84,7 @@ void SentrySetupConnectPage::_update_status() {
 }
 
 void SentrySetupConnectPage::_update_choose_project_button() {
-	const bool connected = is_sentry_project_connected();
+	const bool connected = editor::setup::is_sentry_project_connected();
 	if (!connected && _state == SESSION_IDLE) {
 		_choose_project_button->add_theme_color_override("font_color", get_theme_color("accent_color", "Editor"));
 	} else {
@@ -150,22 +143,15 @@ void SentrySetupConnectPage::_poll_session() {
 }
 
 bool SentrySetupConnectPage::_save_dsn(const String &p_dsn) {
-	const String previous_dsn = _get_saved_dsn();
-	if (p_dsn != previous_dsn) {
-		ProjectSettings *settings = ProjectSettings::get_singleton();
-		settings->set_setting(DSN_SETTING, p_dsn);
-		if (settings->save() != OK) {
-			settings->set_setting(DSN_SETTING, previous_dsn);
-			_message = "Could not save the DSN to Project Settings.";
-			_update_status();
-			_emit_status_changed();
-			return false;
-		}
+	if (!editor::setup::save_dsn(p_dsn)) {
+		_message = "Could not save the DSN to Project Settings.";
+		_update_status();
+		return false;
 	}
 	if (_dsn->get_text().strip_edges() != p_dsn) {
 		_dsn->set_text(p_dsn);
 	}
-	if (is_valid_dsn(p_dsn)) {
+	if (editor::setup::is_sentry_project_connected()) {
 		// An open or failed sign-in no longer matters once the project is connected.
 		_close_session();
 		_state = SESSION_IDLE;
@@ -238,12 +224,12 @@ void SentrySetupConnectPage::_on_dsn_changed(const String &p_text) {
 	_save_dsn(p_text.strip_edges());
 }
 
-bool SentrySetupConnectPage::is_task_finished() const {
-	return is_sentry_project_connected();
+bool SentrySetupConnectPage::is_finished() const {
+	return editor::setup::is_sentry_project_connected();
 }
 
-void SentrySetupConnectPage::refresh() {
-	_dsn->set_text(_get_saved_dsn());
+void SentrySetupConnectPage::_refresh() {
+	_dsn->set_text(editor::setup::get_dsn());
 	_update_status();
 }
 

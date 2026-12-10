@@ -17,13 +17,15 @@ class SentrySetupPage : public VBoxContainer {
 private:
 	Vector<Label *> _section_titles;
 	Vector<RichTextLabel *> _rich_texts;
+	bool _opened = false;
 
 protected:
-	static void _bind_methods() {
-		ADD_SIGNAL(MethodInfo("status_changed"));
-	}
+	static void _bind_methods();
 	void _notification(int p_what);
 
+	// Updates the page from the project before it is shown.
+	virtual void _refresh() {}
+	// Call when whether the page is finished may have changed.
 	void _emit_status_changed() { emit_signal("status_changed"); }
 
 	void _add_section_title(const String &p_title, Container *p_parent = nullptr);
@@ -37,11 +39,13 @@ protected:
 
 public:
 	virtual String get_title() const { return String(); }
-	virtual bool has_task() const { return false; }
-	virtual bool is_task_finished() const { return false; }
+	// Setup is complete when every required page is finished.
+	virtual bool is_required() const { return false; }
+	// A page that asks for nothing is finished once opened.
+	virtual bool is_finished() const { return _opened; }
 
-	// Updates the page from the project before it is shown.
-	virtual void refresh() {}
+	// Called when the dialog shows the page.
+	void open();
 };
 
 #endif // TOOLS_ENABLED

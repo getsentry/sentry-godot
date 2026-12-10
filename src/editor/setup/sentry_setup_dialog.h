@@ -2,7 +2,6 @@
 
 #ifdef TOOLS_ENABLED
 
-#include "editor/setup/sentry_setup_components_page.h"
 #include "editor/setup/sentry_setup_page.h"
 
 #include <godot_cpp/classes/accept_dialog.hpp>
@@ -11,6 +10,10 @@
 #include <godot_cpp/classes/texture_rect.hpp>
 
 using namespace godot;
+
+class SentryComponentInstaller;
+class SentrySetupComponentsPage;
+class SentrySetupFinishPage;
 
 // Walks the user through first-time SDK setup.
 // Split into pages, listed on the left; any page can be opened from the list.
@@ -35,11 +38,12 @@ private:
 	Button *_back_button = nullptr;
 	SentrySetupPage *_pages[PAGE_MAX] = {};
 	SentrySetupComponentsPage *_components_page = nullptr;
+	SentrySetupFinishPage *_finish_page = nullptr;
 	int _current = PAGE_WELCOME;
-	bool _opened[PAGE_MAX] = {};
 
-	bool _is_page_finished(int p_page) const;
 	void _show_page(int p_page);
+	// Updates the page list and tells the finish page which required pages are unfinished.
+	void _update_progress();
 	void _update_page_list();
 	void _update_buttons();
 

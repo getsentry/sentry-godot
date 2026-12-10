@@ -3,7 +3,7 @@
 #ifdef TOOLS_ENABLED
 
 #include "editor/sdk_components/component_state.h"
-#include "editor/setup/setup_status.h"
+#include "editor/setup/setup_features.h"
 
 #include <godot_cpp/classes/h_box_container.hpp>
 
@@ -22,16 +22,6 @@ bool SentrySetupComponentsPage::_is_selected(const Component &p_component) const
 		return *choice;
 	}
 	return find_enabled_feature_needing(p_component.id) != FEATURE_NONE;
-}
-
-bool SentrySetupComponentsPage::is_task_finished() const {
-	const ComponentIndex index = ComponentIndex::load();
-	for (const Component &component : index.get_components()) {
-		if (_is_selected(component) && get_state(component) != ComponentState::INSTALLED) {
-			return false;
-		}
-	}
-	return true;
 }
 
 void SentrySetupComponentsPage::_update_selection() {
@@ -58,7 +48,9 @@ void SentrySetupComponentsPage::_on_selection_toggled(const String &p_id, bool p
 }
 
 void SentrySetupComponentsPage::_on_component_changed(const String &p_id) {
-	_update_selection();
+	if (is_visible_in_tree()) {
+		_update_selection();
+	}
 	_emit_status_changed();
 }
 
@@ -72,15 +64,30 @@ void SentrySetupComponentsPage::_on_install_pressed() {
 	}
 }
 
-void SentrySetupComponentsPage::refresh() {
-	_list->refresh();
-	_update_selection();
+bool SentrySetupComponentsPage::is_finished() const {
+	const ComponentIndex index = ComponentIndex::load();
+	for (const Component &component : index.get_components()) {
+		if (!_is_selected(component) || get_state(component) == ComponentState::INSTALLED) {
+			continue;
+		}
+		// A running install counts, so users are not held here while it downloads.
+		const Ref<SentryComponentInstallJob> job = _installer ? _installer->get_job(component.id) : Ref<SentryComponentInstallJob>();
+		if (job.is_null() || job->get_phase() == SentryComponentInstallJob::Phase::CANCELLING) {
+			return false;
+		}
+	}
+	return true;
 }
 
 void SentrySetupComponentsPage::set_installer(SentryComponentInstaller *p_installer) {
 	_installer = p_installer;
 	_list->set_installer(p_installer);
 	_installer->connect("component_changed", callable_mp(this, &SentrySetupComponentsPage::_on_component_changed));
+}
+
+void SentrySetupComponentsPage::_refresh() {
+	_list->refresh();
+	_update_selection();
 }
 
 void SentrySetupComponentsPage::_notification(int p_what) {
