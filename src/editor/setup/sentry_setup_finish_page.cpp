@@ -85,6 +85,7 @@ void SentrySetupFinishPage::_notification(int p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
 			const float scale = EditorInterface::get_singleton()->get_editor_scale();
 			const Color warning_color = get_theme_color("warning_color", "Editor");
+
 			Ref<StyleBoxFlat> alert_style;
 			alert_style.instantiate();
 			alert_style->set_bg_color(Color(warning_color, 0.12));
@@ -92,16 +93,20 @@ void SentrySetupFinishPage::_notification(int p_what) {
 			alert_style->set_border_width_all(Math::round(scale));
 			alert_style->set_corner_radius_all(4 * scale);
 			alert_style->set_content_margin_all(10 * scale);
+
 			_alert->add_theme_stylebox_override("panel", alert_style);
 			_alert_icon->set_texture(get_theme_icon("StatusWarning", "EditorIcons"));
 			_close_hint->add_theme_color_override("font_color", get_theme_color("font_disabled_color", "Editor"));
+
 			const Ref<Font> code_font = get_theme_font("source", "EditorFonts");
 			const int code_font_size = get_theme_font_size("source_size", "EditorFonts");
 			const Ref<EditorSettings> settings = EditorInterface::get_singleton()->get_editor_settings();
 			const Color code_background = settings->get_setting("text_editor/theme/highlighting/background_color");
+
 			if (_csharp_sample) {
 				_csharp_sample->set_syntax_highlighter(_make_csharp_sample_highlighter(settings));
 			}
+
 			for (int i = 0; i < _code_samples->get_tab_count(); i++) {
 				Control *sample = _code_samples->get_tab_control(i);
 				sample->add_theme_font_override("font", code_font);
@@ -122,6 +127,7 @@ void SentrySetupFinishPage::_notification(int p_what) {
 			selected_tab->set_bg_color(code_background);
 			selected_tab->set_border_width(SIDE_TOP, 2 * EditorInterface::get_singleton()->get_editor_scale());
 			selected_tab->set_border_color(get_theme_color("accent_color", "Editor"));
+
 			Ref<StyleBoxEmpty> plain_tab;
 			plain_tab.instantiate();
 			for (Side side : { SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM }) {

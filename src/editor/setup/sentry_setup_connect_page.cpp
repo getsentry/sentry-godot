@@ -204,7 +204,6 @@ void SentrySetupConnectPage::_on_request_completed(int p_result, int p_response_
 				_fail_session(vformat("Could not complete sign-in (HTTP %d). Try signing in again.", p_response_code));
 				return;
 			}
-			// Setup only needs the project. Leave the auth token in the response.
 			const String dsn = _read_picked_dsn(JSON::parse_string(p_body.get_string_from_utf8()));
 			if (dsn.is_empty()) {
 				_fail_session("sentry.io returned no project. Try signing in again.");

@@ -11,7 +11,7 @@
 
 using namespace godot;
 
-// Saves the DSN of the Sentry project picked during browser sign-in, or one the user pastes.
+// Configures DSN picked during browser sign-in, or one the user pastes manually.
 class SentrySetupConnectPage : public SentrySetupPage {
 	GDCLASS(SentrySetupConnectPage, SentrySetupPage);
 
