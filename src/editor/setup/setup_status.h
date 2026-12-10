@@ -8,8 +8,10 @@
 
 namespace editor::setup {
 
-bool should_show_setup_on_start();
-void set_show_setup_on_start(bool p_show);
+// Whether the setup dialog may open by itself when the editor starts.
+// The user turns this off on the Welcome page; it is stored in the project settings.
+bool is_auto_open_enabled();
+void set_auto_open_enabled(bool p_enabled);
 
 // Whether the project settings hold a valid DSN.
 bool is_sentry_project_connected();

@@ -58,7 +58,7 @@ bool _are_components_ready() {
 
 namespace editor::setup {
 
-bool should_show_setup_on_start() {
+bool is_auto_open_enabled() {
 	ProjectSettings *settings = ProjectSettings::get_singleton();
 	const bool show_on_start = settings->get_setting(SHOW_ON_START_SETTING, true);
 	if (settings->has_setting(SHOW_ON_START_SETTING)) {
@@ -68,9 +68,9 @@ bool should_show_setup_on_start() {
 	return show_on_start;
 }
 
-void set_show_setup_on_start(bool p_show) {
+void set_auto_open_enabled(bool p_enabled) {
 	ProjectSettings *settings = ProjectSettings::get_singleton();
-	settings->set_setting(SHOW_ON_START_SETTING, p_show);
+	settings->set_setting(SHOW_ON_START_SETTING, p_enabled);
 	settings->set_as_internal(SHOW_ON_START_SETTING, true);
 	settings->save();
 }
