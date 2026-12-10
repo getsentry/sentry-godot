@@ -69,7 +69,7 @@ void SentrySetupConnectPage::_set_state(SessionState p_state, const String &p_me
 
 void SentrySetupConnectPage::_update_status() {
 	const String dsn = editor::setup::get_dsn();
-	const bool valid = editor::setup::is_sentry_project_connected();
+	const bool connected = editor::setup::is_sentry_project_connected();
 	const bool session_open = _state == SESSION_STARTING || _state == SESSION_WAITING_FOR_BROWSER;
 
 	_status->set_text(_message);
@@ -78,8 +78,8 @@ void SentrySetupConnectPage::_update_status() {
 	} else {
 		_status->add_theme_color_override("font_color", get_theme_color("error_color", "Editor"));
 	}
-	_dsn->set_right_icon(valid ? get_theme_icon("StatusSuccess", "EditorIcons") : Ref<Texture2D>());
-	_dsn_warning->set_visible(!dsn.is_empty() && !valid);
+	_dsn->set_right_icon(connected ? get_theme_icon("StatusSuccess", "EditorIcons") : Ref<Texture2D>());
+	_dsn_warning->set_visible(!dsn.is_empty() && !connected);
 	_update_choose_project_button();
 }
 
