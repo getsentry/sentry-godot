@@ -61,6 +61,7 @@ protected:
 	void _notification(int p_what);
 
 public:
+	virtual String get_title() const override { return "Connect project"; }
 	virtual bool has_task() const override { return true; }
 	virtual bool is_task_finished() const override;
 	virtual void refresh() override;

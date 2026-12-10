@@ -52,6 +52,7 @@ protected:
 	void _notification(int p_what);
 
 public:
+	virtual String get_title() const override { return "Enable features"; }
 	virtual void refresh() override;
 
 	SentrySetupFeaturesPage();
