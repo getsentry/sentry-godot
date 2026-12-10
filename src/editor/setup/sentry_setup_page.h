@@ -23,25 +23,26 @@ protected:
 	static void _bind_methods();
 	void _notification(int p_what);
 
-	// Updates the page from the project before it is shown.
 	virtual void _refresh() {}
-	// Call when whether the page is finished may have changed.
 	void _emit_status_changed() { emit_signal("status_changed"); }
 
+	// Starts a section with a heading.
 	void _add_section_title(const String &p_title, Container *p_parent = nullptr);
-	// Adds a label that wraps to the page width.
+	// Adds a paragraph of plain text.
 	Label *_add_text(const String &p_text);
-	// Adds a BBCode label that wraps to the page width and opens its links in the browser.
+	// Adds formatted text with optional inline links.
 	RichTextLabel *_add_rich_text(const String &p_bbcode);
+	// Adds a standalone link.
 	LinkButton *_add_link(const String &p_text, const String &p_uri);
-	// Adds a control lined up with the labels, which the editor theme pads.
+	// Aligns a control with the page text.
 	void _add_aligned(Control *p_control);
 
 public:
 	virtual String get_title() const { return String(); }
-	// Setup is complete when every required page is finished.
+	// Whether this page must be finished to complete setup.
 	virtual bool is_required() const { return false; }
-	// A page that asks for nothing is finished once opened.
+	// Whether the user has completed this setup step.
+	// By default, opening a page marks it as finished.
 	virtual bool is_finished() const { return _opened; }
 
 	// Called when the dialog shows the page.

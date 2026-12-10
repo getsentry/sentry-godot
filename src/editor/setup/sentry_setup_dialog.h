@@ -16,7 +16,7 @@ class SentrySetupComponentsPage;
 class SentrySetupFinishPage;
 
 // Walks the user through first-time SDK setup.
-// Split into pages, listed on the left; any page can be opened from the list.
+// Split into pages, listed in an outline on the left.
 class SentrySetupDialog : public AcceptDialog {
 	GDCLASS(SentrySetupDialog, AcceptDialog);
 
@@ -36,17 +36,18 @@ private:
 	Label *_heading = nullptr;
 	VBoxContainer *_page_box = nullptr;
 	Button *_back_button = nullptr;
+
 	SentrySetupPage *_pages[PAGE_MAX] = {};
 	SentrySetupComponentsPage *_components_page = nullptr;
 	SentrySetupFinishPage *_finish_page = nullptr;
 	int _current = PAGE_WELCOME;
 
 	void _show_page(int p_page);
-	// Updates the page list and tells the finish page which required pages are unfinished.
-	void _update_progress();
+	void _update_finish_page();
 	void _update_page_list();
 	void _update_buttons();
 
+	void _on_page_status_changed();
 	void _on_next_pressed();
 	void _on_back_pressed();
 	void _on_page_selected(int p_index);
@@ -58,7 +59,6 @@ protected:
 public:
 	void set_installer(SentryComponentInstaller *p_installer);
 
-	// Opens the page shown last in this editor session, or Welcome.
 	void open();
 
 	SentrySetupDialog();

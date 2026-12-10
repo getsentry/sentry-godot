@@ -17,9 +17,6 @@
 
 namespace {
 
-// Relative to the size set in the logo's SVG.
-constexpr float LOGO_SCALE = 0.117f;
-
 constexpr int LAST_STEP = SentrySetupDialog::PAGE_MAX - 1;
 
 } // unnamed namespace
@@ -33,13 +30,12 @@ void SentrySetupDialog::_show_page(int p_page) {
 	_pages[p_page]->open();
 	_heading->set_text(_pages[p_page]->get_title());
 
-	_update_progress();
+	_update_page_list();
+	_update_finish_page();
 	_update_buttons();
 }
 
-void SentrySetupDialog::_update_progress() {
-	_update_page_list();
-
+void SentrySetupDialog::_update_finish_page() {
 	PackedStringArray unfinished;
 	for (const SentrySetupPage *page : _pages) {
 		if (page->is_required() && !page->is_finished()) {
@@ -71,6 +67,11 @@ void SentrySetupDialog::_update_page_list() {
 void SentrySetupDialog::_update_buttons() {
 	_back_button->set_disabled(_current == PAGE_WELCOME);
 	set_ok_button_text(_current == LAST_STEP ? "Finish" : "Next");
+}
+
+void SentrySetupDialog::_on_page_status_changed() {
+	_update_page_list();
+	_update_finish_page();
 }
 
 void SentrySetupDialog::_on_next_pressed() {
@@ -108,7 +109,7 @@ void SentrySetupDialog::_notification(int p_what) {
 			_back_button->connect("pressed", callable_mp(this, &SentrySetupDialog::_on_back_pressed));
 			_page_list->connect("item_selected", callable_mp(this, &SentrySetupDialog::_on_page_selected));
 			for (SentrySetupPage *page : _pages) {
-				page->connect("status_changed", callable_mp(this, &SentrySetupDialog::_update_progress));
+				page->connect("status_changed", callable_mp(this, &SentrySetupDialog::_on_page_status_changed));
 			}
 		} break;
 		case NOTIFICATION_THEME_CHANGED: {
@@ -144,7 +145,9 @@ SentrySetupDialog::SentrySetupDialog() {
 	sidebar->add_child(logo_margin);
 
 	_logo = memnew(TextureRect);
-	_logo->set_texture(DPITexture::create_from_string(editor::res::SENTRY_LOGO_WORDMARK_SVG, LOGO_SCALE * scale));
+	// Relative to the size set in the logo's SVG.
+	constexpr float logo_scale = 0.117f;
+	_logo->set_texture(DPITexture::create_from_string(editor::res::SENTRY_LOGO_WORDMARK_SVG, logo_scale * scale));
 	_logo->set_stretch_mode(TextureRect::STRETCH_KEEP_CENTERED);
 	logo_margin->add_child(_logo);
 

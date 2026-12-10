@@ -12,7 +12,7 @@
 
 using namespace godot;
 
-// Configures SDK features and saves each change immediately to Project Settings.
+// Offers a curated selection of SDK features to turn on or off.
 class SentrySetupFeaturesPage : public SentrySetupPage {
 	GDCLASS(SentrySetupFeaturesPage, SentrySetupPage);
 
@@ -27,11 +27,11 @@ private:
 		VBoxContainer *content = nullptr;
 	};
 
-	// Grouped features use a CheckBox, the rest a CheckButton.
+	// Grouped features use a CheckBox, standalone a CheckButton.
 	Button *_switches[editor::setup::FEATURE_MAX] = {};
 	// Shown muted under or next to a feature, where it has one.
 	Label *_notes[editor::setup::FEATURE_MAX] = {};
-	// Shared by descriptions under check boxes, to line them up with the check box text.
+	// Indents a description placed under a check box, so it lines up with the check box text.
 	Ref<StyleBoxEmpty> _description_indent;
 	OptionButton *_screenshot_level = nullptr;
 
@@ -44,6 +44,7 @@ private:
 	// Adds features from p_first to p_last under one section, a check box each with its description.
 	void _add_group_section(const String &p_title, const String &p_description,
 			editor::setup::Feature p_first, editor::setup::Feature p_last, DescriptionPlacement p_placement);
+
 	void _on_switch_toggled(bool p_pressed, int p_feature);
 	void _on_screenshot_level_selected(int p_index);
 

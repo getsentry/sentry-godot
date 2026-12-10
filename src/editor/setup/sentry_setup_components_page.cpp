@@ -21,6 +21,7 @@ bool SentrySetupComponentsPage::_is_selected(const Component &p_component) const
 	if (const bool *choice = _choices.getptr(p_component.id)) {
 		return *choice;
 	}
+	// Select by default if the component is needed by an enabled feature.
 	return find_enabled_feature_needing(p_component.id) != FEATURE_NONE;
 }
 

@@ -63,7 +63,6 @@ void SentrySetupFeaturesPage::_add_group_section(const String &p_title, const St
 		Feature p_first, Feature p_last, DescriptionPlacement p_placement) {
 	const Section section = _add_section(p_title, p_description);
 
-	// Inline descriptions line up in a column.
 	Container *container = section.content;
 	if (p_placement == DESCRIPTION_INLINE) {
 		GridContainer *grid = memnew(GridContainer);
@@ -121,9 +120,10 @@ void SentrySetupFeaturesPage::_on_screenshot_level_selected(int p_index) {
 void SentrySetupFeaturesPage::_refresh() {
 	const ComponentIndex index = ComponentIndex::load();
 	for (int i = 0; i < FEATURE_MAX; i++) {
-		_switches[i]->set_pressed_no_signal(is_feature_enabled(Feature(i)));
-		if (get_feature_info(Feature(i)).needed_component_id) {
-			const String component_id = get_feature_info(Feature(i)).needed_component_id;
+		Feature feature = static_cast<Feature>(i);
+		_switches[i]->set_pressed_no_signal(is_feature_enabled(feature));
+		if (get_feature_info(feature).needed_component_id) {
+			const String component_id = get_feature_info(feature).needed_component_id;
 			const Component *component = index.find_by_id(component_id);
 			_notes[i]->set_text(vformat("Requires the %s component.",
 					component ? component->title : component_id));
