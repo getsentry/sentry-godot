@@ -36,6 +36,7 @@ protected:
 	void _add_aligned(Control *p_control);
 
 public:
+	virtual String get_title() const { return String(); }
 	virtual bool has_task() const { return false; }
 	virtual bool is_task_finished() const { return false; }
 

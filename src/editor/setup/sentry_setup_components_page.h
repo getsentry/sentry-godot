@@ -34,6 +34,7 @@ protected:
 	void _notification(int p_what);
 
 public:
+	virtual String get_title() const override { return "Install components"; }
 	virtual bool has_task() const override { return true; }
 	// Done when every ticked component is installed and current.
 	virtual bool is_task_finished() const override;

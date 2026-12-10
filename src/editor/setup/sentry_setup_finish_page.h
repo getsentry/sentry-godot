@@ -29,6 +29,8 @@ protected:
 	void _notification(int p_what);
 
 public:
+	virtual String get_title() const override { return "Finish setup"; }
+
 	SentrySetupFinishPage();
 };
 

@@ -16,14 +16,6 @@
 
 namespace {
 
-constexpr const char *PAGE_TITLES[SentrySetupDialog::PAGE_MAX] = {
-	"Welcome",
-	"Connect project",
-	"Enable features",
-	"Install components",
-	"Finish setup",
-};
-
 // Relative to the size set in the logo's SVG.
 constexpr float LOGO_SCALE = 0.117f;
 
@@ -43,7 +35,7 @@ void SentrySetupDialog::_show_page(int p_page) {
 		_pages[i]->set_visible(i == p_page);
 	}
 	_pages[p_page]->refresh();
-	_heading->set_text(PAGE_TITLES[p_page]);
+	_heading->set_text(_pages[p_page]->get_title());
 
 	_opened[p_page] = true;
 	_update_page_list();
@@ -152,9 +144,6 @@ SentrySetupDialog::SentrySetupDialog() {
 	_page_list = memnew(ItemList);
 	_page_list->set_custom_minimum_size(Vector2(200, 0) * scale);
 	_page_list->set_v_size_flags(Control::SIZE_EXPAND_FILL);
-	for (const char *title : PAGE_TITLES) {
-		_page_list->add_item(title);
-	}
 	sidebar->add_child(_page_list);
 
 	VBoxContainer *content = memnew(VBoxContainer);
@@ -182,6 +171,7 @@ SentrySetupDialog::SentrySetupDialog() {
 	_pages[PAGE_FINISH] = memnew(SentrySetupFinishPage);
 	for (SentrySetupPage *page : _pages) {
 		page->set_v_size_flags(Control::SIZE_EXPAND_FILL);
+		_page_list->add_item(page->get_title());
 		_page_box->add_child(page);
 	}
 

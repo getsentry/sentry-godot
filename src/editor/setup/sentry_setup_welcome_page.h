@@ -22,6 +22,7 @@ protected:
 	void _notification(int p_what);
 
 public:
+	virtual String get_title() const override { return "Welcome"; }
 	virtual void refresh() override;
 
 	SentrySetupWelcomePage();
