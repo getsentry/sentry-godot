@@ -10,8 +10,8 @@ namespace Sentry.Godot;
 /// The native layer handles events that originate outside .NET, such as GDScript and engine errors.
 /// Configure these options in Project Settings under <b>Sentry &gt; Native</b>,
 /// or override them in the initialization callback passed to <see cref="SentrySdk.Init(Action{SentryGodotOptions})"/>.
-/// Crashpad is the default crash backend. To use the native crash backend in an exported game,
-/// select <b>Native</b> under <b>Sentry &gt; Crash Backend</b> in the Linux or Windows export preset.
+/// The native crash backend is the default. To use Crashpad in an exported game,
+/// select <b>Crashpad</b> under <b>Sentry &gt; Crash Backend</b> in the export preset.
 /// </remarks>
 public sealed class SentryNativeOptions
 {
