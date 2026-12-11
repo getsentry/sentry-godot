@@ -7,6 +7,9 @@
 - Bump Sentry Android from v8.67.0 to v8.68.0 ([#1164](https://github.com/getsentry/sentry-godot/pull/1164))
   - [changelog](https://github.com/getsentry/sentry-java/blob/main/CHANGELOG.md#8680)
   - [diff](https://github.com/getsentry/sentry-java/compare/8.67.0...8.68.0)
+- Bump Native SDK from v0.17.7 to v0.17.8 ([#1165](https://github.com/getsentry/sentry-godot/pull/1165))
+  - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#0178)
+  - [diff](https://github.com/getsentry/sentry-native/compare/0.17.7...0.17.8)
 
 ## 2.6.0
 
