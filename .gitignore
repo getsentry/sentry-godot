@@ -20,6 +20,7 @@ tests/results/
 
 # Source tree
 src/gen/
+*.gen.h
 
 # Godot binary: downloaded by scripts/setup-godot.sh into ./godot/ by default.
 /godot/

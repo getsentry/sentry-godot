@@ -2,6 +2,8 @@
 
 #ifdef TOOLS_ENABLED
 
+#include "editor/editor_utils.h"
+
 #include <godot_cpp/classes/editor_interface.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
@@ -14,9 +16,7 @@ void SentryComponentManager::_show_choose_archive_dialog() {
 void SentryComponentManager::_on_archive_selected(const String &p_path) {
 	const String error = _installer->install_from_archive(p_path);
 	if (!error.is_empty()) {
-		_archive_error_dialog->set_text(error);
-		_archive_error_dialog->reset_size();
-		_archive_error_dialog->popup_centered();
+		editor::show_alert(this, "Sentry Components", error);
 	}
 }
 
@@ -76,10 +76,6 @@ SentryComponentManager::SentryComponentManager() {
 	_choose_archive_dialog->set_file_mode(EditorFileDialog::FILE_MODE_OPEN_FILE);
 	_choose_archive_dialog->add_filter("*.zip", "Sentry SDK component archive");
 	add_child(_choose_archive_dialog);
-
-	_archive_error_dialog = memnew(AcceptDialog);
-	_archive_error_dialog->set_title("Sentry Components");
-	add_child(_archive_error_dialog);
 }
 
 #endif // TOOLS_ENABLED

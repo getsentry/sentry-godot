@@ -9,8 +9,10 @@
 #include "editor/sentry_editor_export_plugin_native.h"
 #include "editor/sentry_editor_export_plugin_unix.h"
 #include "editor/sentry_editor_export_plugin_web.h"
+#include "editor/setup/setup_status.h"
 #include "sentry/logging/print.h"
 
+#include <godot_cpp/classes/display_server.hpp>
 #include <godot_cpp/classes/editor_command_palette.hpp>
 #include <godot_cpp/classes/editor_interface.hpp>
 #include <godot_cpp/classes/popup_menu.hpp>
@@ -18,26 +20,33 @@
 namespace {
 
 constexpr const char *TOOLS_SUBMENU = "Sentry";
+constexpr const char *SETUP_COMMAND_KEY = "sentry/setup";
 constexpr const char *COMPONENTS_COMMAND_KEY = "sentry/manage_components";
 
 } // unnamed namespace
 
-void SentryEditorPlugin::_add_components_ui() {
-	const Callable show_manager = callable_mp(this, &SentryEditorPlugin::_show_component_manager);
-
+void SentryEditorPlugin::_add_tools_ui() {
 	PopupMenu *submenu = memnew(PopupMenu);
-	submenu->add_item("Manage Components...");
-	submenu->connect("id_pressed", show_manager.unbind(1));
+	submenu->add_item("Setup...", TOOLS_MENU_SETUP);
+	submenu->add_item("Manage Components...", TOOLS_MENU_COMPONENTS);
+	submenu->connect("id_pressed", callable_mp(this, &SentryEditorPlugin::_on_tools_menu_id_pressed));
 	add_tool_submenu_item(TOOLS_SUBMENU, submenu);
 
-	EditorInterface::get_singleton()->get_command_palette()->add_command(
-			"Sentry: Manage Components", COMPONENTS_COMMAND_KEY, show_manager);
+	EditorCommandPalette *palette = EditorInterface::get_singleton()->get_command_palette();
+	palette->add_command("Sentry: Setup", SETUP_COMMAND_KEY, callable_mp(this, &SentryEditorPlugin::_show_setup));
+	palette->add_command("Sentry: Manage Components", COMPONENTS_COMMAND_KEY, callable_mp(this, &SentryEditorPlugin::_show_component_manager));
 }
 
-void SentryEditorPlugin::_remove_components_ui() {
-	EditorInterface::get_singleton()->get_command_palette()->remove_command(COMPONENTS_COMMAND_KEY);
+void SentryEditorPlugin::_remove_tools_ui() {
+	EditorCommandPalette *palette = EditorInterface::get_singleton()->get_command_palette();
+	palette->remove_command(SETUP_COMMAND_KEY);
+	palette->remove_command(COMPONENTS_COMMAND_KEY);
 	remove_tool_menu_item(TOOLS_SUBMENU);
 
+	if (_setup_dialog) {
+		_setup_dialog->queue_free();
+		_setup_dialog = nullptr;
+	}
 	if (_component_manager) {
 		_component_manager->queue_free();
 		_component_manager = nullptr;
@@ -48,16 +57,53 @@ void SentryEditorPlugin::_remove_components_ui() {
 	}
 }
 
-void SentryEditorPlugin::_show_component_manager() {
-	if (!_component_manager) {
+void SentryEditorPlugin::_on_tools_menu_id_pressed(int p_id) {
+	switch (p_id) {
+		case TOOLS_MENU_SETUP: {
+			_show_setup();
+		} break;
+		case TOOLS_MENU_COMPONENTS: {
+			_show_component_manager();
+		} break;
+	}
+}
+
+SentryComponentInstaller *SentryEditorPlugin::_get_component_installer() {
+	if (!_component_installer) {
 		_component_installer = memnew(SentryComponentInstaller);
 		add_child(_component_installer);
+	}
+	return _component_installer;
+}
 
+void SentryEditorPlugin::_show_component_manager() {
+	if (!_component_manager) {
 		_component_manager = memnew(SentryComponentManager);
-		_component_manager->set_installer(_component_installer);
+		_component_manager->set_installer(_get_component_installer());
 		EditorInterface::get_singleton()->get_base_control()->add_child(_component_manager);
 	}
 	_component_manager->open();
+}
+
+SentrySetupDialog *SentryEditorPlugin::_get_setup_dialog() {
+	if (!_setup_dialog) {
+		_setup_dialog = memnew(SentrySetupDialog);
+		_setup_dialog->set_installer(_get_component_installer());
+		EditorInterface::get_singleton()->get_base_control()->add_child(_setup_dialog);
+	}
+	return _setup_dialog;
+}
+
+void SentryEditorPlugin::_show_setup() {
+	_get_setup_dialog()->open();
+}
+
+void SentryEditorPlugin::_show_setup_on_start() {
+	if (DisplayServer::get_singleton()->get_name() != "headless" &&
+			editor::setup::is_auto_open_enabled() &&
+			editor::setup::get_dsn().is_empty()) {
+		_get_setup_dialog()->open();
+	}
 }
 
 void SentryEditorPlugin::_warn_about_components() {
@@ -116,12 +162,13 @@ void SentryEditorPlugin::_notification(int p_what) {
 			}
 			add_export_plugin(_macos_export_plugin);
 
-			_add_components_ui();
+			_add_tools_ui();
 			_warn_about_components();
+			callable_mp(this, &SentryEditorPlugin::_show_setup_on_start).call_deferred();
 		} break;
 
 		case NOTIFICATION_EXIT_TREE: {
-			_remove_components_ui();
+			_remove_tools_ui();
 
 			if (_native_export_plugin.is_valid()) {
 				remove_export_plugin(_native_export_plugin);

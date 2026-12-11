@@ -11,6 +11,7 @@
 ### Features
 
 - Add a dialog to install, update, and remove SDK components, such as crash handlers and the crash reporter, from the editor at Project > Tools > Sentry > Manage Components ([#1143](https://github.com/getsentry/sentry-godot/pull/1143))
+- Add a wizard to guide users through first-time setup of the SDK ([#1160](https://github.com/getsentry/sentry-godot/pull/1160))
 
 ### Dependencies
 
