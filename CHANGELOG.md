@@ -14,6 +14,9 @@
 - Bump Native SDK from v0.17.7 to v0.17.8 ([#1165](https://github.com/getsentry/sentry-godot/pull/1165))
   - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#0178)
   - [diff](https://github.com/getsentry/sentry-native/compare/0.17.7...0.17.8)
+- Bump Sentry JavaScript from v11.25.0 to v11.27.0 ([#1166](https://github.com/getsentry/sentry-godot/pull/1166))
+  - [changelog](https://github.com/getsentry/sentry-javascript/blob/develop/CHANGELOG.md#11270)
+  - [diff](https://github.com/getsentry/sentry-javascript/compare/11.25.0...11.27.0)
 
 ## 2.6.0
 
