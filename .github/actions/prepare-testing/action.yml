@@ -21,6 +21,13 @@ inputs:
 runs:
   using: "composite"
   steps:
+    # Updated Windows runner images no longer provide unzip on PATH.
+    # https://github.com/actions/runner-images/issues/15504
+    - name: Install unzip on Windows
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: choco install unzip -y --no-progress
+
     - name: Checkout required submodules
       shell: bash
       run: |
