@@ -18,7 +18,7 @@
   - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#100-beta2)
   - [diff](https://github.com/getsentry/sentry-native/compare/0.17.7...1.0.0-beta.2)
 
-## Unreleased
+## 2.6.0
 
 ### Features
 
@@ -56,24 +56,24 @@
   - **Breaking:** `Scope.Release` and `Scope.Distribution` are removed. Set `Release` and `Distribution` on the options passed to `SentrySdk.Init()` instead.
   - [changelog](https://github.com/getsentry/sentry-dotnet/blob/main/CHANGELOG.md#701)
   - [diff](https://github.com/getsentry/sentry-dotnet/compare/6.13.0...7.0.1)
-- Bump Sentry JavaScript from v11.13.0 to v11.22.0 ([#1108](https://github.com/getsentry/sentry-godot/pull/1108), [#1117](https://github.com/getsentry/sentry-godot/pull/1117), [#1120](https://github.com/getsentry/sentry-godot/pull/1120), [#1122](https://github.com/getsentry/sentry-godot/pull/1122), [#1131](https://github.com/getsentry/sentry-godot/pull/1131), [#1136](https://github.com/getsentry/sentry-godot/pull/1136), [#1139](https://github.com/getsentry/sentry-godot/pull/1139), [#1141](https://github.com/getsentry/sentry-godot/pull/1141), [#1145](https://github.com/getsentry/sentry-godot/pull/1145))
-  - [changelog](https://github.com/getsentry/sentry-javascript/blob/develop/CHANGELOG.md#11220)
-  - [diff](https://github.com/getsentry/sentry-javascript/compare/11.13.0...11.22.0)
-- Bump Sentry Android from v8.64.0 to v8.66.0 ([#1109](https://github.com/getsentry/sentry-godot/pull/1109), [#1123](https://github.com/getsentry/sentry-godot/pull/1123), [#1134](https://github.com/getsentry/sentry-godot/pull/1134))
-  - [changelog](https://github.com/getsentry/sentry-java/blob/main/CHANGELOG.md#8660)
-  - [diff](https://github.com/getsentry/sentry-java/compare/8.64.0...8.66.0)
+- Bump Sentry JavaScript from v11.13.0 to v11.25.0 ([#1108](https://github.com/getsentry/sentry-godot/pull/1108), [#1117](https://github.com/getsentry/sentry-godot/pull/1117), [#1120](https://github.com/getsentry/sentry-godot/pull/1120), [#1122](https://github.com/getsentry/sentry-godot/pull/1122), [#1131](https://github.com/getsentry/sentry-godot/pull/1131), [#1136](https://github.com/getsentry/sentry-godot/pull/1136), [#1139](https://github.com/getsentry/sentry-godot/pull/1139), [#1141](https://github.com/getsentry/sentry-godot/pull/1141), [#1145](https://github.com/getsentry/sentry-godot/pull/1145), [#1153](https://github.com/getsentry/sentry-godot/pull/1153), [#1157](https://github.com/getsentry/sentry-godot/pull/1157), [#1159](https://github.com/getsentry/sentry-godot/pull/1159))
+  - [changelog](https://github.com/getsentry/sentry-javascript/blob/develop/CHANGELOG.md#11250)
+  - [diff](https://github.com/getsentry/sentry-javascript/compare/11.13.0...11.25.0)
+- Bump Sentry Android from v8.64.0 to v8.67.0 ([#1109](https://github.com/getsentry/sentry-godot/pull/1109), [#1123](https://github.com/getsentry/sentry-godot/pull/1123), [#1134](https://github.com/getsentry/sentry-godot/pull/1134), [#1152](https://github.com/getsentry/sentry-godot/pull/1152))
+  - [changelog](https://github.com/getsentry/sentry-java/blob/main/CHANGELOG.md#8670)
+  - [diff](https://github.com/getsentry/sentry-java/compare/8.64.0...8.67.0)
 - Bump Native SDK from v0.17.6 to v0.17.7 ([#1129](https://github.com/getsentry/sentry-godot/pull/1129))
   - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#0177)
   - [diff](https://github.com/getsentry/sentry-native/compare/0.17.6...0.17.7)
 - Bump Sentry .NET SDK from v7.0.1 to v7.1.0 ([#1133](https://github.com/getsentry/sentry-godot/pull/1133))
   - [changelog](https://github.com/getsentry/sentry-dotnet/blob/main/CHANGELOG.md#710)
   - [diff](https://github.com/getsentry/sentry-dotnet/compare/7.0.1...7.1.0)
-- Bump Cocoa SDK from v9.35.0 to v9.36.0 ([#1135](https://github.com/getsentry/sentry-godot/pull/1135))
-  - [changelog](https://github.com/getsentry/sentry-cocoa/blob/main/CHANGELOG.md#9360)
-  - [diff](https://github.com/getsentry/sentry-cocoa/compare/9.35.0...9.36.0)
-- Bump Crash Reporter from v0.3.5 to v0.3.6 ([#1137](https://github.com/getsentry/sentry-godot/pull/1137))
-  - [changelog](https://github.com/getsentry/sentry-desktop-crash-reporter/blob/main/CHANGELOG.md#036)
-  - [diff](https://github.com/getsentry/sentry-desktop-crash-reporter/compare/0.3.5...0.3.6)
+- Bump Cocoa SDK from v9.35.0 to v9.37.0 ([#1135](https://github.com/getsentry/sentry-godot/pull/1135), [#1154](https://github.com/getsentry/sentry-godot/pull/1154), [#1162](https://github.com/getsentry/sentry-godot/pull/1162))
+  - [changelog](https://github.com/getsentry/sentry-cocoa/blob/main/CHANGELOG.md#9370)
+  - [diff](https://github.com/getsentry/sentry-cocoa/compare/9.35.0...9.37.0)
+- Bump Crash Reporter from v0.3.5 to v0.4.0 ([#1137](https://github.com/getsentry/sentry-godot/pull/1137), [#1151](https://github.com/getsentry/sentry-godot/pull/1151))
+  - [changelog](https://github.com/getsentry/sentry-desktop-crash-reporter/blob/main/CHANGELOG.md#040)
+  - [diff](https://github.com/getsentry/sentry-desktop-crash-reporter/compare/0.3.5...0.4.0)
 
 ### Dependencies
 

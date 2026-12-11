@@ -474,7 +474,7 @@ The export and editor runs compare records with the index and report missing or 
 
 ### Godot Asset Library
 
-The [Godot Asset Library](https://godotengine.org/asset-library/) entry is updated automatically via the `publish-assetlib` workflow, which runs when a GitHub Release is published. It extracts the version from `SConstruct`, resolves the download URL from the release assets, and submits an edit to the AssetLib API. Pre-release versions (containing `-` in the version string) are skipped automatically.
+The [Godot Asset Library](https://godotengine.org/asset-library/) entry can be updated via the `publish-assetlib` workflow. Automatic publishing on GitHub Release is currently disabled because AssetLib rules prohibit submissions that contain standalone executables; the workflow can only be run manually. It extracts the version from `SConstruct`, resolves the download URL from the release assets, and submits an edit to the AssetLib API. Pre-release versions (containing `-` in the version string) are skipped automatically.
 
 Asset metadata is stored in `assetlib/addon.yaml`. Changes to the AssetLib entry (title, description, icon, etc.) should be made through PRs updating this file.
 
