@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- Fix `SentryTimestamp` warning at editor startup ([#1168](https://github.com/getsentry/sentry-godot/pull/1168))
+
 ### Dependencies
 
 - Bump Sentry Android from v8.67.0 to v8.68.0 ([#1164](https://github.com/getsentry/sentry-godot/pull/1164))
