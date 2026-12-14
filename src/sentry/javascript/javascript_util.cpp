@@ -1,5 +1,6 @@
 #include "javascript_util.h"
 
+#include "sentry/common_defs.h"
 #include "sentry/util/json_writer.h"
 
 namespace sentry::javascript {
@@ -103,6 +104,68 @@ void sentry_js_object_set_attribute(const JSObjectPtr &p_object, const String &p
 		} break;
 		default: {
 			attr_obj->set(p_name.utf8().get_data(), p_value.stringify().utf8().get_data());
+		}
+	}
+}
+
+Variant js_value_to_variant(const JSValue &p_value, int p_depth) {
+	switch (p_value.get_type()) {
+		case JSValueType::NIL: {
+			return Variant();
+		}
+		case JSValueType::BOOL: {
+			return p_value.as_bool();
+		}
+		case JSValueType::INT: {
+			return p_value.as_int();
+		}
+		case JSValueType::DOUBLE: {
+			return p_value.as_double();
+		}
+		case JSValueType::STRING: {
+			return p_value.as_string();
+		}
+		case JSValueType::BYTES: {
+			return p_value.as_bytes();
+		}
+		case JSValueType::OBJECT: {
+			JSObjectPtr obj = p_value.as_object();
+			if (!obj) {
+				return Variant();
+			}
+
+			if (obj->is_array()) {
+				if (p_depth > VARIANT_CONVERSION_MAX_DEPTH) {
+					ERR_PRINT_ONCE("Sentry: Maximum Variant conversion depth reached!");
+					return Array();
+				}
+
+				int64_t len = obj->get("length").as_int();
+				Array arr;
+				for (int64_t i = 0; i < len; i++) {
+					arr.append(js_value_to_variant(obj->get(itos(i).ascii().get_data()), p_depth + 1));
+				}
+				return arr;
+			}
+
+			if (p_depth > VARIANT_CONVERSION_MAX_DEPTH) {
+				ERR_PRINT_ONCE("Sentry: Maximum Variant conversion depth reached!");
+				return Dictionary();
+			}
+
+			Dictionary dict;
+			JSObjectPtr keys = obj->get_keys();
+			if (keys) {
+				int64_t len = keys->get("length").as_int();
+				for (int64_t i = 0; i < len; i++) {
+					String key = keys->get(itos(i).ascii().get_data()).as_string();
+					dict[key] = js_value_to_variant(obj->get(key.utf8().get_data()), p_depth + 1);
+				}
+			}
+			return dict;
+		}
+		default: {
+			return Variant();
 		}
 	}
 }

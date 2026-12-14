@@ -137,6 +137,11 @@ void AndroidEvent::set_fingerprint(const PackedStringArray &p_fingerprint) {
 	plugin->call(ANDROID_SN(eventSetFingerprint), event_handle, p_fingerprint);
 }
 
+Dictionary AndroidEvent::get_context(const String &p_key) const {
+	WARN_PRINT_ONCE("Sentry: SentryEvent.get_context() is not supported on this platform yet.");
+	return Dictionary();
+}
+
 void AndroidEvent::set_context(const String &p_key, const Dictionary &p_value) {
 	ENSURE_ANDROID_PLUGIN(plugin, _android_plugin);
 	plugin->call(ANDROID_SN(eventSetContext),
@@ -147,6 +152,10 @@ void AndroidEvent::merge_context(const String &p_key, const Dictionary &p_value)
 	ENSURE_ANDROID_PLUGIN(plugin, _android_plugin);
 	plugin->call(ANDROID_SN(eventMergeContext),
 			event_handle, p_key, sanitize_variant(p_value));
+}
+
+void AndroidEvent::remove_context(const String &p_key) {
+	WARN_PRINT_ONCE("Sentry: SentryEvent.remove_context() is not supported on this platform yet.");
 }
 
 void AndroidEvent::add_exception(const Exception &p_exception) {

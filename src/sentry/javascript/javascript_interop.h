@@ -288,6 +288,9 @@ public:
 
 	String to_json() const;
 
+	bool is_array() const;
+	JSObjectPtr get_keys() const;
+
 	static JSObjectPtr create(const char *p_type_name);
 	static JSObjectPtr from_id(int32_t p_id);
 	static JSObjectPtr get_interface(const char *p_name);

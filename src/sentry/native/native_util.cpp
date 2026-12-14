@@ -72,6 +72,70 @@ sentry_value_t variant_to_sentry_value(const Variant &p_variant, int p_depth) {
 	}
 }
 
+Variant sentry_value_to_variant(sentry_value_t p_value, int p_depth) {
+	switch (sentry_value_get_type(p_value)) {
+		case SENTRY_VALUE_TYPE_NULL: {
+			return Variant();
+		}
+		case SENTRY_VALUE_TYPE_BOOL: {
+			return static_cast<bool>(sentry_value_is_true(p_value));
+		}
+		case SENTRY_VALUE_TYPE_INT32: {
+			return static_cast<int64_t>(sentry_value_as_int32(p_value));
+		}
+		case SENTRY_VALUE_TYPE_INT64: {
+			return sentry_value_as_int64(p_value);
+		}
+		case SENTRY_VALUE_TYPE_UINT64: {
+			return static_cast<uint64_t>(sentry_value_as_uint64(p_value));
+		}
+		case SENTRY_VALUE_TYPE_DOUBLE: {
+			return sentry_value_as_double(p_value);
+		}
+		case SENTRY_VALUE_TYPE_STRING: {
+			return String::utf8(sentry_value_as_string(p_value));
+		}
+		case SENTRY_VALUE_TYPE_LIST: {
+			if (p_depth > VARIANT_CONVERSION_MAX_DEPTH) {
+				ERR_PRINT_ONCE("Sentry: Maximum Variant conversion depth reached!");
+				return Array();
+			}
+
+			Array list;
+			size_t len = sentry_value_get_length(p_value);
+			for (size_t i = 0; i < len; i++) {
+				list.append(sentry_value_to_variant(sentry_value_get_by_index(p_value, i), p_depth + 1));
+			}
+			return list;
+		}
+		case SENTRY_VALUE_TYPE_OBJECT: {
+			if (p_depth > VARIANT_CONVERSION_MAX_DEPTH) {
+				ERR_PRINT_ONCE("Sentry: Maximum Variant conversion depth reached!");
+				return Dictionary();
+			}
+
+			Dictionary dict;
+			struct Context {
+				Dictionary *dict;
+				int depth;
+			} ctx{ &dict, p_depth };
+
+			sentry_value_foreach_key_value(
+					p_value,
+					[](const char *p_key, sentry_value_t p_val, void *p_userdata) -> int {
+						Context *c = static_cast<Context *>(p_userdata);
+						(*c->dict)[String::utf8(p_key)] = sentry_value_to_variant(p_val, c->depth + 1);
+						return 0;
+					},
+					&ctx);
+			return dict;
+		}
+		default: {
+			return Variant();
+		}
+	}
+}
+
 sentry_value_t strings_to_sentry_list(const PackedStringArray &p_strings) {
 	sentry_value_t sentry_list = sentry_value_new_list();
 	for (int i = 0; i < p_strings.size(); i++) {

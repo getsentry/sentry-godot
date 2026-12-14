@@ -54,8 +54,10 @@ public:
 
 	virtual void set_fingerprint(const PackedStringArray &p_fingerprint) override {}
 
+	virtual Dictionary get_context(const String &p_key) const override { return Dictionary(); }
 	virtual void set_context(const String &p_key, const Dictionary &p_value) override {}
 	virtual void merge_context(const String &p_key, const Dictionary &p_value) override {}
+	virtual void remove_context(const String &p_key) override {}
 
 	virtual void add_exception(const Exception &p_exception) override {}
 
