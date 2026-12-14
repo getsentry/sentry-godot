@@ -3,7 +3,7 @@
 
 Downloads the latest available CI packages for the PR's head commit
 and unpacks the demo project into ci_builds/pr_<number>/project. The working
-tree is not touched. Serves the component zips on localhost, where the patched
+tree is not touched. Serves the component zips on 127.0.0.1, where the patched
 project's index says to download them, so that components can be installed in
 the editor (Project > Tools > Sentry > Manage Components).
 
@@ -133,9 +133,13 @@ def serve_and_launch(packages, port, godot, project):
     """Serve the component zips until interrupted. With Godot given, open the project in the editor
     and serve until it exits instead."""
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=packages)
+    # Godot may resolve localhost to ::1 and fail to reach the IPv4 listener.
     with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
+        host, bound_port = server.server_address
+        base_url = f"http://{host}:{bound_port}"
+        point_component_index_at(project, base_url)
         if not godot:
-            print(f"Serving on http://localhost:{port}; press Ctrl-C to stop")
+            print(f"Serving on {base_url}; press Ctrl-C to stop")
             try:
                 server.serve_forever()
             except KeyboardInterrupt:
@@ -143,7 +147,7 @@ def serve_and_launch(packages, port, godot, project):
             return
 
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        print(f"Serving on http://localhost:{port} until the editor exits")
+        print(f"Serving on {base_url} until the editor exits")
         editor = subprocess.Popen([godot, "--path", project, "--editor"])
         try:
             editor.wait()
@@ -195,7 +199,6 @@ def main():
         else:
             download_build(build, run_id, artifact)
 
-        point_component_index_at(project, f"http://localhost:{args.port}")
         print(f'Component zips for "Install from File" are in {build / "packages"}')
         godot = None
         if args.launch:
