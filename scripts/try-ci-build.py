@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Try the CI build of a PR in a scratch copy of the demo project.
 
-Downloads the packages of the last successful CI run on the PR's head commit
+Downloads the latest available CI packages for the PR's head commit
 and unpacks the demo project into ci_builds/pr_<number>/project. The working
 tree is not touched. Serves the component zips on localhost, where the patched
 project's index says to download them, so that components can be installed in
@@ -30,8 +30,6 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BUILDS_DIR = REPO_ROOT / "ci_builds"
 INDEX_IN_PROJECT = "addons/sentry/components/index.json"
-# The package job of ci.yml, as the GitHub API names it: "<job name> / <job id in package.yml>".
-PACKAGE_JOB = "📦 Package / package"
 
 
 def run(*command):
@@ -52,29 +50,28 @@ def find_pull_request(number):
 
 
 def find_packages_artifact(commit):
-    """Return the latest CI run that packaged the commit and the name of its packages artifact."""
-    # The run as a whole may have failed or still be running: only its package job has to succeed.
-    print(f"Looking for a CI run of {commit[:8]} with a successful package job...")
+    """Return the latest CI run with downloadable packages and the artifact name."""
+    print(f"Looking for CI packages for {commit[:8]}...")
     runs = json.loads(run("gh", "run", "list", "--commit", commit, "--workflow", "ci.yml", "--json", "databaseId"))
+    # package.yml uploads the packages as its final step. Check for that artifact
+    # directly, since listing all jobs in a large CI run can time out (HTTP 502).
+    # Its name is github.sha, which can be a temporary merge SHA on PRs.
+    expired_run = None
     for ci_run in runs:
         run_id = ci_run["databaseId"]
-        jobs = json.loads(run("gh", "run", "view", str(run_id), "--json", "jobs"))["jobs"]
-        if any(job["name"] == PACKAGE_JOB and job["conclusion"] == "success" for job in jobs):
+        artifacts = json.loads(run("gh", "api", f"repos/{{owner}}/{{repo}}/actions/runs/{run_id}/artifacts"))
+        for artifact in artifacts["artifacts"]:
+            if not re.fullmatch(r"[0-9a-f]{40}", artifact["name"]):
+                continue
+            if artifact["expired"]:
+                expired_run = expired_run or run_id
+                continue
             print(f"Found CI run {run_id}")
-            break
-    else:
-        sys.exit(f"Error: no CI run has packaged {commit[:8]} yet")
+            return run_id, artifact["name"]
 
-    # CI names the packages artifact after github.sha. In a PR run that is
-    # GitHub's temporary merge commit, not the head commit, so the name cannot
-    # be derived from the PR: look for an artifact named like a SHA.
-    artifacts = json.loads(run("gh", "api", f"repos/{{owner}}/{{repo}}/actions/runs/{run_id}/artifacts"))
-    packages = [a for a in artifacts["artifacts"] if re.fullmatch(r"[0-9a-f]{40}", a["name"])]
-    if not packages:
-        sys.exit(f"Error: CI run {run_id} has no packages artifact")
-    if packages[0]["expired"]:
-        sys.exit(f"Error: the packages of CI run {run_id} have expired; rerun CI on the PR")
-    return run_id, packages[0]["name"]
+    if expired_run:
+        sys.exit(f"Error: the packages of CI run {expired_run} have expired; rerun CI on the PR")
+    sys.exit(f"Error: no CI packages available for {commit[:8]} yet")
 
 
 def is_build_of(project, artifact):
