@@ -248,6 +248,95 @@ func test_event_json_with_event_context() -> void:
 		.verify()
 
 
+## SentryEvent.merge_context() should update existing keys and preserve untouched keys.
+func test_event_json_context_merge() -> void:
+	var event := SentryEvent.new()
+	event.set_context("character", {
+		"name": "Spartan",
+		"age": 37,
+	})
+	event.merge_context("character", {
+		"age": 38,
+		"class": "Spartiates",
+	})
+
+	var json := event.to_json()
+
+	assert_json(json).describe("Merged context preserves existing keys and applies updates") \
+		.at("/contexts/character") \
+		.is_object() \
+		.must_contain("name", "Spartan") \
+		.must_contain("age", 38) \
+		.must_contain("class", "Spartiates") \
+		.verify()
+
+
+## SentryEvent.remove_context() should omit removed context from serialized JSON.
+func test_event_json_context_remove(
+		_do_skip = OS.get_name() in ["Android", "macOS", "iOS"],
+		_skip_reason = "remove_context is only supported on Windows, Linux, and Web") -> void:
+	var event := SentryEvent.new()
+	event.set_context("character", {
+		"name": "Mighty Fighter",
+	})
+	event.set_context("temporary", {
+		"flag": true,
+	})
+	event.remove_context("temporary")
+
+	var json := event.to_json()
+
+	assert_json(json).describe("Untouched context remains present") \
+		.at("/contexts/character") \
+		.is_object() \
+		.must_contain("name", "Mighty Fighter") \
+		.verify()
+
+	assert_json(json).describe("Removed context is absent from event JSON") \
+		.at("/contexts") \
+		.must_not_contain("temporary") \
+		.verify()
+
+
+## Context accessors should work on SDK-populated contexts inside before_send.
+func test_event_json_context_accessors_in_before_send(
+		_do_skip = OS.get_name() in ["Android", "macOS", "iOS"],
+		_skip_reason = "get_context and remove_context are only supported on Windows, Linux, and Web") -> void:
+	var observed := {}
+	SentrySDK._set_before_send(func(ev: SentryEvent) -> SentryEvent:
+		observed["godot_engine"] = ev.get_context("godot_engine")
+		observed["app"] = ev.get_context("app")
+		var eng := ev.get_context("godot_engine")
+		eng["custom_field"] = "from_get_set"
+		ev.set_context("godot_engine", eng)
+		ev.merge_context("app", {"custom_app_tag": "merged"})
+		ev.remove_context("environment")
+		return _before_send(ev))
+
+	var event := SentryEvent.new()
+	var json: String = await capture_event_and_get_json(event)
+
+	assert_dict(observed.get("godot_engine", {})).is_not_empty()
+	assert_dict(observed.get("app", {})).is_not_empty()
+
+	assert_json(json).describe("Context updated via get_context + set_context in before_send") \
+		.at("/contexts/godot_engine") \
+		.is_object() \
+		.must_contain("custom_field", "from_get_set") \
+		.verify()
+
+	assert_json(json).describe("Context updated via merge_context in before_send") \
+		.at("/contexts/app") \
+		.is_object() \
+		.must_contain("custom_app_tag", "merged") \
+		.verify()
+
+	assert_json(json).describe("Context removed via remove_context in before_send") \
+		.at("/contexts") \
+		.must_not_contain("environment") \
+		.verify()
+
+
 ## SentryEvent.set_fingerprint() should set the grouping fingerprint on the event.
 func test_event_json_with_event_fingerprint() -> void:
 	var event := SentryEvent.new()
