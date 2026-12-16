@@ -77,8 +77,9 @@ internal static class AndroidRootCaHandler
     {
         try
         {
-            if (!NativeBridge.IsAndroid()
-                || !ShouldApply(options, !OperatingSystem.IsAndroidVersionAtLeast(LastAndroidSdkIntWithoutIsrgRootX1 + 1)))
+            var olderAndroid = OperatingSystem.IsAndroid()
+                && !OperatingSystem.IsAndroidVersionAtLeast(LastAndroidSdkIntWithoutIsrgRootX1 + 1);
+            if (!NativeBridge.IsAndroid() || !ShouldApply(options, olderAndroid))
             {
                 return;
             }
