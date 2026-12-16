@@ -5,6 +5,7 @@
 ### Fixes
 
 - Fix `SentryTimestamp` warning at editor startup ([#1168](https://github.com/getsentry/sentry-godot/pull/1168))
+- Android: On Android 7.1 (API 25) and older, the C# SDK's uploads to sentry.io also trust a bundled ISRG Root X1, the Let's Encrypt root these devices may lack. It skips this when you set `CreateHttpMessageHandler` ([#TBD](https://github.com/getsentry/sentry-godot/pull/TBD))
 
 ### Dependencies
 
