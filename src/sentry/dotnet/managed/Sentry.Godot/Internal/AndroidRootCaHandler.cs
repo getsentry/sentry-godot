@@ -1,10 +1,8 @@
 using System;
 using System.Net.Http;
 using System.Net.Security;
-using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using Sentry.Godot.Interop;
 
 namespace Sentry.Godot.Internal;
@@ -14,9 +12,9 @@ namespace Sentry.Godot.Internal;
 /// </summary>
 /// <remarks>
 /// Let's Encrypt certificates chain to ISRG Root X1, which Android 7.1 (API 25) and older may lack. The .NET SDK's
-/// root CA fallback is compiled only into its Android targets. Godot builds C# against plain <c>net8.0</c> and runs
-/// it on Mono, so that code is not included, and the SDK's <see cref="HttpClientHandler"/> validates certificates
-/// against the Android system store alone.
+/// root CA fallback is compiled only into its Android targets. Godot builds C# against plain .NET targets such as
+/// <c>net8.0</c> and <c>net9.0</c>, not the Android ones, and runs it on Mono, so that code is not included, and the
+/// SDK's <see cref="HttpClientHandler"/> validates certificates against the Android system store alone.
 ///
 /// The handler keeps the platform's validation and only steps in when it fails with chain errors alone: it then
 /// rebuilds the chain from the certificates the server sent, with the bundled root as the only trust anchor. Host
@@ -24,7 +22,7 @@ namespace Sentry.Godot.Internal;
 /// and only when the user has not set <see cref="SentryOptions.CreateHttpMessageHandler"/>; the game's own
 /// connections are untouched.
 /// </remarks>
-internal static partial class AndroidRootCaHandler
+internal static class AndroidRootCaHandler
 {
     // Android 7.1.1 added ISRG Root X1; API 25 also covers Android 7.1, which lacks it.
     private const int LastAndroidSdkIntWithoutIsrgRootX1 = 25;
@@ -79,7 +77,8 @@ internal static partial class AndroidRootCaHandler
     {
         try
         {
-            if (!NativeBridge.IsAndroid() || !ShouldApply(options, GetAndroidSdkInt()))
+            if (!NativeBridge.IsAndroid()
+                || !ShouldApply(options, !OperatingSystem.IsAndroidVersionAtLeast(LastAndroidSdkIntWithoutIsrgRootX1 + 1)))
             {
                 return;
             }
@@ -106,12 +105,13 @@ internal static partial class AndroidRootCaHandler
 
     /// <summary>
     /// Whether the handler applies: the user has not set <see cref="SentryOptions.CreateHttpMessageHandler"/>, the
-    /// DSN host is sentry.io or a subdomain of it, and the device runs Android 7.1 (API 25) or older.
+    /// DSN host is sentry.io or a subdomain of it, and the device runs Android 7.1 (API 25) or older
+    /// (<paramref name="olderAndroid"/>).
     /// </summary>
-    internal static bool ShouldApply(SentryOptions options, int sdkInt) =>
-        options.CreateHttpMessageHandler is null
-        && IsSentrySaasDsn(options.Dsn)
-        && sdkInt is > 0 and <= LastAndroidSdkIntWithoutIsrgRootX1;
+    internal static bool ShouldApply(SentryOptions options, bool olderAndroid) =>
+        olderAndroid
+        && options.CreateHttpMessageHandler is null
+        && IsSentrySaasDsn(options.Dsn);
 
     /// <summary>
     /// Whether the DSN's host is sentry.io or a subdomain of it (case-insensitive, one trailing dot allowed).
@@ -213,34 +213,4 @@ internal static partial class AndroidRootCaHandler
         }
         return chain.Build(certificate);
     }
-
-    /// <summary>
-    /// The device's API level from <c>ro.build.version.sdk</c>, or 0 when it can't be read.
-    /// </summary>
-    /// <remarks>
-    /// <see cref="OperatingSystem.IsAndroid"/> returns false on Godot Android, and there is no Android API to ask
-    /// from here, so this reads the system property through libc.
-    /// </remarks>
-    private static unsafe int GetAndroidSdkInt()
-    {
-        try
-        {
-            const int PropValueMax = 92;
-            byte* value = stackalloc byte[PropValueMax];
-            var length = __system_property_get("ro.build.version.sdk", value);
-            if (length > 0 && int.TryParse(Encoding.ASCII.GetString(value, length), out var sdkInt))
-            {
-                return sdkInt;
-            }
-            GodotLog.Warn("Failed to read the Android API level from ro.build.version.sdk. Not trusting the bundled ISRG Root X1.");
-        }
-        catch (Exception e)
-        {
-            GodotLog.Warn($"Failed to read the Android API level: {e.Message}. Not trusting the bundled ISRG Root X1.");
-        }
-        return 0;
-    }
-
-    [LibraryImport("libc", StringMarshalling = StringMarshalling.Utf8)]
-    private static unsafe partial int __system_property_get(string name, byte* value);
 }

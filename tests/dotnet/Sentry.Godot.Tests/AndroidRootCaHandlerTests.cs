@@ -36,18 +36,14 @@ public class AndroidRootCaHandlerTests
         Assert.Equal(expected, AndroidRootCaHandler.IsSentrySaasDsn(dsn));
 
     [Theory]
-    [InlineData(24, true)]
-    [InlineData(25, true)]
-    [InlineData(26, false)]
-    [InlineData(34, false)]
-    [InlineData(0, false)]
-    [InlineData(-1, false)]
-    public void ShouldApply_DependsOnApiLevel(int sdkInt, bool expected) =>
-        Assert.Equal(expected, AndroidRootCaHandler.ShouldApply(new SentryOptions { Dsn = "https://key@o1.ingest.sentry.io/1" }, sdkInt));
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void ShouldApply_DependsOnAndroidVersion(bool olderAndroid, bool expected) =>
+        Assert.Equal(expected, AndroidRootCaHandler.ShouldApply(new SentryOptions { Dsn = "https://key@o1.ingest.sentry.io/1" }, olderAndroid));
 
     [Fact]
     public void ShouldApply_SelfHostedDsn_False() =>
-        Assert.False(AndroidRootCaHandler.ShouldApply(new SentryOptions { Dsn = "https://key@sentry.example.com/1" }, 24));
+        Assert.False(AndroidRootCaHandler.ShouldApply(new SentryOptions { Dsn = "https://key@sentry.example.com/1" }, true));
 
     [Fact]
     public void ShouldApply_UserHandler_False()
@@ -57,7 +53,7 @@ public class AndroidRootCaHandlerTests
             Dsn = "https://key@o1.ingest.sentry.io/1",
             CreateHttpMessageHandler = () => new HttpClientHandler()
         };
-        Assert.False(AndroidRootCaHandler.ShouldApply(options, 24));
+        Assert.False(AndroidRootCaHandler.ShouldApply(options, true));
     }
 
     [Fact]
