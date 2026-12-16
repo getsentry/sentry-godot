@@ -141,6 +141,18 @@ public class AndroidRootCaHandlerTests
         Assert.False(AndroidRootCaHandler.IsTrusted(leaf, platformChain, SslPolicyErrors.RemoteCertificateChainErrors, IsrgRootX1));
     }
 
+    [Theory]
+    [InlineData("1.3.6.1.5.5.7.3.1", true)] // server authentication
+    [InlineData("1.3.6.1.5.5.7.3.2", false)] // client authentication only
+    public void IsTrusted_RequiresServerAuthenticationEku(string ekuOid, bool expected)
+    {
+        using var root = CreateRoot("CN=Test Root");
+        using var leaf = CreateLeaf(root, "CN=o1.ingest.sentry.io", ekuOid);
+        using var platformChain = new X509Chain();
+        platformChain.ChainPolicy.ExtraStore.Add(leaf);
+        Assert.Equal(expected, AndroidRootCaHandler.IsTrusted(leaf, platformChain, SslPolicyErrors.RemoteCertificateChainErrors, root));
+    }
+
     [Fact]
     public void Validate_NoErrors_True() =>
         Assert.True(AndroidRootCaHandler.Validate("sentry.io", null, null, SslPolicyErrors.None, IsrgRootX1));
@@ -165,11 +177,15 @@ public class AndroidRootCaHandlerTests
         return request.CreateSelfSigned(now.AddDays(-1), now.AddYears(1));
     }
 
-    private static X509Certificate2 CreateLeaf(X509Certificate2 issuer, string subject)
+    private static X509Certificate2 CreateLeaf(X509Certificate2 issuer, string subject, string? ekuOid = null)
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var request = new CertificateRequest(subject, key, HashAlgorithmName.SHA256);
         request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, false));
+        if (ekuOid is not null)
+        {
+            request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new Oid(ekuOid) }, false));
+        }
         var now = DateTimeOffset.UtcNow;
         var serial = new byte[] { 1, 2, 3, 4 };
         return request.Create(issuer, now.AddHours(-1), now.AddDays(30), serial);

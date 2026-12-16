@@ -13,10 +13,10 @@ namespace Sentry.Godot.Internal;
 /// Lets the .NET SDK's own uploads to sentry.io trust a bundled ISRG Root X1 on Android 7.1 (API 25) and older.
 /// </summary>
 /// <remarks>
-/// Let's Encrypt certificates chain to ISRG Root X1, which Android 7.1 (API 25) and older may lack. Godot builds C#
-/// for Android against the plain <c>net8.0</c> target, so the root CA fallback of the .NET SDK's
-/// <c>net8.0-android</c> build is not compiled in, and the SDK's <see cref="HttpClientHandler"/> validates
-/// certificates against the Android system store alone.
+/// Let's Encrypt certificates chain to ISRG Root X1, which Android 7.1 (API 25) and older may lack. The .NET SDK's
+/// root CA fallback is compiled only into its Android targets. Godot builds C# against plain <c>net8.0</c> and runs
+/// it on Mono, so that code is not included, and the SDK's <see cref="HttpClientHandler"/> validates certificates
+/// against the Android system store alone.
 ///
 /// The handler keeps the platform's validation and only steps in when it fails with chain errors alone: it then
 /// rebuilds the chain from the certificates the server sent, with the bundled root as the only trust anchor. Host
@@ -28,6 +28,9 @@ internal static partial class AndroidRootCaHandler
 {
     // Android 7.1.1 added ISRG Root X1; API 25 also covers Android 7.1, which lacks it.
     private const int LastAndroidSdkIntWithoutIsrgRootX1 = 25;
+
+    // id-kp-serverAuth.
+    private const string ServerAuthenticationOid = "1.3.6.1.5.5.7.3.1";
 
     // SHA-256 of the DER of ISRG Root X1.
     internal const string IsrgRootX1Sha256 = "96BCEC06264976F37460779ACF28C5A7CFE8A3C0AAE11A8FFCEE05C0BDDF08C6";
@@ -174,7 +177,7 @@ internal static partial class AndroidRootCaHandler
     /// <summary>
     /// Accepts when the platform found no errors, or when its only error is the chain and the chain from the
     /// server-sent certificates verifies to <paramref name="trustAnchor"/> at <paramref name="verificationTime"/>
-    /// (now when <c>null</c>). Rejects everything else.
+    /// (now when <c>null</c>) for server authentication. Rejects everything else.
     /// </summary>
     internal static bool IsTrusted(X509Certificate2? certificate, X509Chain? platformChain, SslPolicyErrors errors,
         X509Certificate2 trustAnchor, DateTime? verificationTime = null)
@@ -193,6 +196,8 @@ internal static partial class AndroidRootCaHandler
         chain.ChainPolicy.CustomTrustStore.Add(trustAnchor);
         // Matches SocketsHttpHandler's default (no revocation checks).
         chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+        // Like SslStream's own chain policy: the certificate must be valid for server authentication.
+        chain.ChainPolicy.ApplicationPolicy.Add(new Oid(ServerAuthenticationOid));
         if (verificationTime is { } time)
         {
             chain.ChainPolicy.VerificationTime = time;
@@ -227,10 +232,11 @@ internal static partial class AndroidRootCaHandler
             {
                 return sdkInt;
             }
+            GodotLog.Warn("Failed to read the Android API level from ro.build.version.sdk. Not trusting the bundled ISRG Root X1.");
         }
         catch (Exception e)
         {
-            GodotLog.Warn($"Failed to read the Android API level: {e.Message}");
+            GodotLog.Warn($"Failed to read the Android API level: {e.Message}. Not trusting the bundled ISRG Root X1.");
         }
         return 0;
     }
