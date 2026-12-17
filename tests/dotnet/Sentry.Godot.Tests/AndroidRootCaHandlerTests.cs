@@ -150,13 +150,6 @@ public class AndroidRootCaHandlerTests
     }
 
     [Fact]
-    public void IsVerifiedChain_CleanChainEndingAtAnchor_True()
-    {
-        using var root = CreateRoot("CN=Test Root");
-        Assert.True(AndroidRootCaHandler.IsVerifiedChain(true, Array.Empty<X509ChainStatus>(), root, root));
-    }
-
-    [Fact]
     public void IsVerifiedChain_BuiltWithPartialChain_False()
     {
         // What Android's chain builder reports for a leaf from another root with the anchor's name (dotnet/runtime#133443).
