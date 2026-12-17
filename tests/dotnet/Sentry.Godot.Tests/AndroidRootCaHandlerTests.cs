@@ -130,7 +130,7 @@ public class AndroidRootCaHandlerTests
     {
         // A root with ISRG Root X1's name but another key, sent by the server along with a leaf it signed.
         using var impostor = CreateRoot("CN=ISRG Root X1, O=Internet Security Research Group, C=US");
-        using var leaf = CreateLeaf(impostor, "CN=o1.ingest.sentry.io");
+        using var leaf = CreateLeaf(impostor, "CN=o1.ingest.sentry.io", authorityKey: true);
         using var platformChain = new X509Chain();
         platformChain.ChainPolicy.ExtraStore.Add(leaf);
         platformChain.ChainPolicy.ExtraStore.Add(impostor);
@@ -147,6 +147,30 @@ public class AndroidRootCaHandlerTests
         using var platformChain = new X509Chain();
         platformChain.ChainPolicy.ExtraStore.Add(leaf);
         Assert.Equal(expected, AndroidRootCaHandler.IsTrusted(leaf, platformChain, SslPolicyErrors.RemoteCertificateChainErrors, root));
+    }
+
+    [Fact]
+    public void IsVerifiedChain_CleanChainEndingAtAnchor_True()
+    {
+        using var root = CreateRoot("CN=Test Root");
+        Assert.True(AndroidRootCaHandler.IsVerifiedChain(true, Array.Empty<X509ChainStatus>(), root, root));
+    }
+
+    [Fact]
+    public void IsVerifiedChain_BuiltWithPartialChain_False()
+    {
+        // What Android's chain builder reports for a leaf from another root with the anchor's name (dotnet/runtime#133443).
+        using var root = CreateRoot("CN=Test Root");
+        var status = new[] { new X509ChainStatus { Status = X509ChainStatusFlags.PartialChain } };
+        Assert.False(AndroidRootCaHandler.IsVerifiedChain(true, status, root, root));
+    }
+
+    [Fact]
+    public void IsVerifiedChain_EndsAtAnotherRootWithTheSameName_False()
+    {
+        using var anchor = CreateRoot("CN=Test Root");
+        using var impostor = CreateRoot("CN=Test Root");
+        Assert.False(AndroidRootCaHandler.IsVerifiedChain(true, Array.Empty<X509ChainStatus>(), impostor, anchor));
     }
 
     [Fact]
@@ -169,15 +193,21 @@ public class AndroidRootCaHandlerTests
         var request = new CertificateRequest(subject, key, HashAlgorithmName.SHA256);
         request.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
         request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.KeyCertSign, true));
+        request.CertificateExtensions.Add(new X509SubjectKeyIdentifierExtension(request.PublicKey, false));
         var now = DateTimeOffset.UtcNow;
         return request.CreateSelfSigned(now.AddDays(-1), now.AddYears(1));
     }
 
-    private static X509Certificate2 CreateLeaf(X509Certificate2 issuer, string subject, string? ekuOid = null)
+    private static X509Certificate2 CreateLeaf(X509Certificate2 issuer, string subject, string? ekuOid = null,
+        bool authorityKey = false)
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var request = new CertificateRequest(subject, key, HashAlgorithmName.SHA256);
         request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, false));
+        if (authorityKey)
+        {
+            request.CertificateExtensions.Add(X509AuthorityKeyIdentifierExtension.CreateFromCertificate(issuer, true, false));
+        }
         if (ekuOid is not null)
         {
             request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new Oid(ekuOid) }, false));

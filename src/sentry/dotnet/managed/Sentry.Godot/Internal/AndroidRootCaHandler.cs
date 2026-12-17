@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Security;
 using System.Security.Cryptography;
@@ -212,6 +213,22 @@ internal static class AndroidRootCaHandler
                 chain.ChainPolicy.ExtraStore.Add(element.Certificate);
             }
         }
-        return chain.Build(certificate);
+        var built = chain.Build(certificate);
+        var elements = chain.ChainElements;
+        var root = elements.Count > 0 ? elements[elements.Count - 1].Certificate : null;
+        return IsVerifiedChain(built, chain.ChainStatus, root, trustAnchor);
     }
+
+    /// <summary>
+    /// A chain built with <see cref="X509ChainTrustMode.CustomRootTrust"/> verifies only when the build succeeded,
+    /// reported no status at all and ends at <paramref name="trustAnchor"/>. On Android, the build can succeed while
+    /// reporting <see cref="X509ChainStatusFlags.PartialChain"/> for a chain that ends at another root with the same
+    /// name (dotnet/runtime#133443), so its result alone isn't enough.
+    /// </summary>
+    internal static bool IsVerifiedChain(bool built, X509ChainStatus[] status, X509Certificate2? root,
+        X509Certificate2 trustAnchor) =>
+        built
+        && status.All(s => s.Status == X509ChainStatusFlags.NoError)
+        && root is not null
+        && root.RawData.AsSpan().SequenceEqual(trustAnchor.RawData);
 }
