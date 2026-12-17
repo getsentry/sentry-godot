@@ -118,6 +118,7 @@ public static partial class SentrySdk
 
         ConfigureAssemblyReader(godotOptions);
         ConfigureCocoaDebugImagesOnIOS(godotOptions);
+        AndroidRootCaHandler.Configure(godotOptions);
 
         // Native layer owns sessions; .NET-side tracking would double-count.
         var autoSessionTracking = godotOptions.AutoSessionTracking;

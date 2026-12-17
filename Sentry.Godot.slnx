@@ -17,5 +17,6 @@
   <Folder Name="/tests/dotnet/">
     <Project Path="tests/dotnet/Sentry.Godot.Analyzers.Tests/Sentry.Godot.Analyzers.Tests.csproj" />
     <Project Path="tests/dotnet/Sentry.Godot.SourceGenerators.Tests/Sentry.Godot.SourceGenerators.Tests.csproj" />
+    <Project Path="tests/dotnet/Sentry.Godot.Tests/Sentry.Godot.Tests.csproj" />
   </Folder>
 </Solution>

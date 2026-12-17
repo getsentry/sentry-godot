@@ -17,6 +17,9 @@
     <PackageReference Include="Sentry" Version="$(SentryVersion)" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Sentry.Godot.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Sentry.Godot.SourceGenerators/Sentry.Godot.SourceGenerators.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />

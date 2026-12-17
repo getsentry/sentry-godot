@@ -5,6 +5,7 @@
 ### Fixes
 
 - Fix `SentryTimestamp` warning at editor startup ([#1168](https://github.com/getsentry/sentry-godot/pull/1168))
+- Android: Keep sending C# events from Android 7.1 (API 25) and older after sentry.io moves its TLS certificates to Let's Encrypt in February 2027 ([announcement](https://sentry.io/changelog/were-changing-our-tls-certificate-authority-in-february-2027)). On those devices, the C# SDK's uploads to sentry.io also trust a bundled ISRG Root X1, the Let's Encrypt root they may lack. It skips this when you set `CreateHttpMessageHandler` ([#1177](https://github.com/getsentry/sentry-godot/pull/1177))
 
 ### Dependencies
 

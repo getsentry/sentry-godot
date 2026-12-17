@@ -923,9 +923,6 @@ internal static partial class NativeBridge
     [LibraryImport(Lib)]
     private static unsafe partial byte csharp_interop_is_android();
 
-    /// <remarks>
-    /// OperatingSystem.IsAndroid() returns false on Godot Android.
-    /// </remarks>
     public static bool IsAndroid()
     {
         return csharp_interop_is_android() != 0;
