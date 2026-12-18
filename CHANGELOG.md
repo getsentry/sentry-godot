@@ -25,6 +25,7 @@
   - `SentryOptions.logger_messages_as_breadcrumbs`: Set the `MASK_MESSAGE` flag in `godot_logger.breadcrumb_mask` instead.
   - `SentryOptions.experimental` and the `SentryExperimental` class: Removed, as they have no options left.
   - .NET: `SentryGodotOptions.EnableLogs` and `EnableMetrics`: Logs and metrics are always enabled. To drop them, return `null` from `SetBeforeSendLog` or `SetBeforeSendMetric`, respectively.
+- .NET: Remove the deprecated `SentrySdk.PauseSession()`, `ResumeSession()`, `CaptureSession()`, `IsSessionActive`, and `EndSession(status)` overload. Use `StartSession()` and `EndSession()` instead ([#1184](https://github.com/getsentry/sentry-godot/pull/1184))
 
 ### Features
 
