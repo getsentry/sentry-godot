@@ -18,7 +18,7 @@ func _assign_lambdas_recursive(object: Object, depth: int = 0) -> void:
 
 	for property in properties:
 		if int(property["type"]) == TYPE_OBJECT:
-			# Assign callables in nested objects such as `experimental` options.
+			# Assign callables in nested option objects.
 			_assign_lambdas_recursive(object.get(property["name"]), depth + 1)
 
 
