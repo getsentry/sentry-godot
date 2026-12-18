@@ -135,7 +135,6 @@ public:
 	String capture_message(const String &p_message, sentry::Level p_level = sentry::LEVEL_INFO);
 	String get_last_event_id() const;
 
-	Ref<SentryEvent> create_event() const;
 	String capture_event(const Ref<SentryEvent> &p_event);
 
 	void capture_feedback(const Ref<SentryFeedback> &p_feedback);
