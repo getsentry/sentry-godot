@@ -79,6 +79,7 @@ arch = env["arch"]
 
 # Register tools
 env.Tool("copy")
+env.Tool("embed_resources")
 env.Tool("plist")
 env.Tool("separate_debug_symbols")
 if platform == "web":
@@ -206,6 +207,7 @@ env.Append(CPPPATH=["src/"])
 sources = Glob("src/*.cpp")
 sources += Glob("src/editor/*.cpp")
 sources += Glob("src/editor/sdk_components/*.cpp")
+sources += Glob("src/editor/setup/*.cpp")
 sources += Glob("src/sentry/*.cpp")
 sources += Glob("src/sentry/engine_lifecycle/*.cpp")
 sources += Glob("src/sentry/integrations/*.cpp")
@@ -264,6 +266,10 @@ if env["target"] in ["editor", "template_debug"]:
         sources.append(doc_data)
     except AttributeError:
         print("Not including class reference as we're targeting a pre-4.3 baseline.")
+
+# Embed editor resources.
+if env["target"] == "editor":
+    env.EmbedResources(Glob("src/editor/res/*.svg"), namespace="editor::res")
 
 build_type = "release" if env["target"] == "template_release" else "debug"
 shlib_suffix = env["SHLIBSUFFIX"]
