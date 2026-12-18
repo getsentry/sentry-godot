@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump Cocoa SDK from v9.37.0 to v9.37.1 ([#1180](https://github.com/getsentry/sentry-godot/pull/1180))
+  - [changelog](https://github.com/getsentry/sentry-cocoa/blob/main/CHANGELOG.md#9371)
+  - [diff](https://github.com/getsentry/sentry-cocoa/compare/9.37.0...9.37.1)
+
 ## 2.6.1
 
 ### Fixes
