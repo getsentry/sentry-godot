@@ -159,22 +159,6 @@ TEST_SUITE("[.NET] Options interop") {
 				"web:*",
 				// Only affects the JavaScript SDK on Web.
 				"trace_lifecycle",
-				// Deprecated no-ops.
-				"enable_logs",
-				"enable_metrics",
-				"experimental:enable_metrics",
-				// Deprecated alias for "godot_logger:limits".
-				"logger_limits:*",
-				// Deprecated aliases for the properties in the table above.
-				"app_hang_tracking",
-				"app_hang_timeout_sec",
-				"logger_messages_as_breadcrumbs",
-				"logger_enabled",
-				"logger_include_source",
-				"logger_include_variables",
-				"logger_event_mask",
-				"logger_breadcrumb_mask",
-				"logger_log_mask",
 			};
 			const auto is_exempt = [&exempt_patterns](const String &p_path) {
 				for (const String &pattern : exempt_patterns) {

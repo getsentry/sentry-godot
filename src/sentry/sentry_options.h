@@ -51,30 +51,8 @@ protected:
 
 public:
 	_FORCE_INLINE_ Ref<SentryLoggerLimits> get_limits() const { return limits; }
-	void deprecated_set_limits(const Ref<SentryLoggerLimits> &p_limits);
 
 	SentryGodotLoggerOptions();
-};
-
-class SentryOptions;
-
-// Experimental options.
-class SentryExperimental : public RefCounted {
-	GDCLASS(SentryExperimental, RefCounted);
-
-	// Keep owner and the friend wiring for future compatibility forwarders.
-	friend class SentryOptions;
-	SentryOptions *owner = nullptr;
-
-public:
-	// DEPRECATED: These accessors forward to SentryOptions, which is now their home.
-	void deprecated_set_enable_metrics(bool p_value);
-	bool deprecated_get_enable_metrics();
-	void deprecated_set_before_send_metric(Callable p_value);
-	Callable deprecated_get_before_send_metric();
-
-protected:
-	static void _bind_methods();
 };
 
 class SentryNativeOptions : public RefCounted {
@@ -263,7 +241,6 @@ private:
 	bool enable_app_hang_tracking = true;
 	int app_hang_timeout_ms = 5000;
 
-	Ref<SentryExperimental> experimental;
 	Ref<SentryNativeOptions> native;
 	Ref<SentryCrashReporterOptions> crash_reporter;
 	Ref<SentryAndroidOptions> android;
@@ -388,7 +365,6 @@ public:
 	_FORCE_INLINE_ Callable get_before_capture_screenshot() const { return before_capture_screenshot; }
 	_FORCE_INLINE_ void set_before_capture_screenshot(const Callable &p_before_capture_screenshot) { before_capture_screenshot = p_before_capture_screenshot; }
 
-	_FORCE_INLINE_ Ref<SentryExperimental> get_experimental() const { return experimental; }
 	_FORCE_INLINE_ Ref<SentryNativeOptions> get_native() const { return native; }
 	_FORCE_INLINE_ Ref<SentryCrashReporterOptions> get_crash_reporter() const { return crash_reporter; }
 	_FORCE_INLINE_ Ref<SentryAndroidOptions> get_android() const { return android; }
@@ -422,45 +398,6 @@ public:
 	void clear_custom_attachments() { custom_attachments.clear(); }
 
 	SentryOptions();
-	~SentryOptions();
-
-	// *** Deprecated
-
-	bool deprecated_get_app_hang_tracking() const;
-	void deprecated_set_app_hang_tracking(bool p_enabled);
-
-	double deprecated_get_app_hang_timeout_sec() const;
-	void deprecated_set_app_hang_timeout_sec(double p_seconds);
-
-	bool deprecated_is_logger_enabled() const { return godot_logger->get_enabled(); }
-	void deprecated_set_logger_enabled(bool p_enabled);
-
-	bool deprecated_is_logger_include_source_enabled() const { return godot_logger->get_include_source_context(); }
-	void deprecated_set_logger_include_source(bool p_enable);
-
-	bool deprecated_is_logger_include_variables_enabled() const { return godot_logger->get_include_variables(); }
-	void deprecated_set_logger_include_variables(bool p_logger_include_variables);
-
-	bool deprecated_is_logger_messages_as_breadcrumbs_enabled() const { return godot_logger->get_breadcrumb_mask().has_flag(GodotLoggerEventMask::MASK_MESSAGE); }
-	void deprecated_set_logger_messages_as_breadcrumbs(bool p_enabled);
-
-	BitField<GodotLoggerEventMask> deprecated_get_logger_event_mask() const { return godot_logger->get_event_mask(); }
-	void deprecated_set_logger_event_mask(BitField<GodotLoggerEventMask> p_mask);
-
-	BitField<GodotLoggerEventMask> deprecated_get_logger_breadcrumb_mask() const { return godot_logger->get_breadcrumb_mask(); }
-	void deprecated_set_logger_breadcrumb_mask(BitField<GodotLoggerEventMask> p_mask);
-
-	BitField<GodotLoggerEventMask> deprecated_get_logger_log_mask() const { return godot_logger->get_log_mask(); }
-	void deprecated_set_logger_log_mask(BitField<GodotLoggerEventMask> p_mask);
-
-	Ref<SentryLoggerLimits> deprecated_get_logger_limits() const { return godot_logger->get_limits(); }
-	void deprecated_set_logger_limits(const Ref<SentryLoggerLimits> &p_limits);
-
-	bool deprecated_get_enable_logs() const { return true; }
-	void deprecated_set_enable_logs(bool p_enabled);
-
-	bool deprecated_get_enable_metrics() const { return true; }
-	void deprecated_set_enable_metrics(bool p_enabled);
 };
 
 } // namespace sentry

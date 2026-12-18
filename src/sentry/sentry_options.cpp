@@ -64,13 +64,6 @@ void SentryLoggerLimits::_bind_methods() {
 
 // *** SentryGodotLoggerOptions
 
-void SentryGodotLoggerOptions::deprecated_set_limits(const Ref<SentryLoggerLimits> &p_limits) {
-	limits = p_limits;
-	if (limits.is_null()) {
-		limits.instantiate();
-	}
-}
-
 void SentryGodotLoggerOptions::_bind_methods() {
 	BIND_PROPERTY_SIMPLE(SentryGodotLoggerOptions, Variant::BOOL, enabled);
 	BIND_PROPERTY_SIMPLE(SentryGodotLoggerOptions, Variant::BOOL, include_source_context);
@@ -84,33 +77,6 @@ void SentryGodotLoggerOptions::_bind_methods() {
 
 SentryGodotLoggerOptions::SentryGodotLoggerOptions() {
 	limits.instantiate();
-}
-
-// *** SentryExperimental
-
-void SentryExperimental::deprecated_set_enable_metrics(bool) {
-	WARN_DEPRECATED_MSG("The \"enable_metrics\" option is deprecated, has no effect, and will be removed in version 3.0. Metrics are sent when you use SentrySDK.metrics.");
-}
-
-bool SentryExperimental::deprecated_get_enable_metrics() {
-	return true;
-}
-
-void SentryExperimental::deprecated_set_before_send_metric(Callable p_value) {
-	WARN_DEPRECATED_MSG("Sentry Metrics are now generally available. This property is deprecated. Use SentryOptions.before_send_metric instead.");
-	ERR_FAIL_NULL(owner);
-	owner->set_before_send_metric(p_value);
-}
-
-Callable SentryExperimental::deprecated_get_before_send_metric() {
-	return owner ? owner->get_before_send_metric() : Callable();
-}
-
-void SentryExperimental::_bind_methods() {
-	// DEPRECATED: These properties are deprecated and remain for compatibility reasons.
-	// TODO: Remove these after December 2026 or in version 3.0.
-	BIND_PROPERTY_SIMPLE_DEPRECATED(SentryExperimental, Variant::BOOL, enable_metrics);
-	BIND_PROPERTY_SIMPLE_DEPRECATED(SentryExperimental, Variant::CALLABLE, before_send_metric);
 }
 
 void SentryNativeOptions::_bind_methods() {
@@ -523,78 +489,6 @@ Ref<SentryOptions> SentryOptions::create_from_project_settings() {
 	return options;
 }
 
-void SentryOptions::deprecated_set_logger_messages_as_breadcrumbs(bool p_enabled) {
-	WARN_DEPRECATED_MSG("The \"logger_messages_as_breadcrumbs\" option is deprecated. Set the MASK_MESSAGE flag in \"godot_logger.breadcrumb_mask\" instead.");
-	BitField<GodotLoggerEventMask> mask = godot_logger->get_breadcrumb_mask();
-	if (p_enabled) {
-		mask.set_flag(GodotLoggerEventMask::MASK_MESSAGE);
-	} else {
-		mask.clear_flag(GodotLoggerEventMask::MASK_MESSAGE);
-	}
-	godot_logger->set_breadcrumb_mask(mask);
-}
-
-bool SentryOptions::deprecated_get_app_hang_tracking() const {
-	return is_app_hang_tracking_enabled();
-}
-
-void SentryOptions::deprecated_set_app_hang_tracking(bool p_enabled) {
-	WARN_DEPRECATED_MSG("The \"app_hang_tracking\" option is deprecated. Use \"enable_app_hang_tracking\" instead.");
-	set_app_hang_tracking_enabled(p_enabled);
-}
-
-double SentryOptions::deprecated_get_app_hang_timeout_sec() const {
-	return static_cast<double>(get_app_hang_timeout_ms()) / 1000.0;
-}
-
-void SentryOptions::deprecated_set_app_hang_timeout_sec(double p_seconds) {
-	WARN_DEPRECATED_MSG("The \"app_hang_timeout_sec\" option is deprecated. Use \"app_hang_timeout_ms\" instead.");
-	set_app_hang_timeout_ms(static_cast<int>(Math::round(p_seconds * 1000.0)));
-}
-
-void SentryOptions::deprecated_set_logger_enabled(bool p_enabled) {
-	WARN_DEPRECATED_MSG("The \"logger_enabled\" option is deprecated. Use \"godot_logger.enabled\" instead.");
-	godot_logger->set_enabled(p_enabled);
-}
-
-void SentryOptions::deprecated_set_logger_include_source(bool p_enable) {
-	WARN_DEPRECATED_MSG("The \"logger_include_source\" option is deprecated. Use \"godot_logger.include_source_context\" instead.");
-	godot_logger->set_include_source_context(p_enable);
-}
-
-void SentryOptions::deprecated_set_logger_include_variables(bool p_logger_include_variables) {
-	WARN_DEPRECATED_MSG("The \"logger_include_variables\" option is deprecated. Use \"godot_logger.include_variables\" instead.");
-	godot_logger->set_include_variables(p_logger_include_variables);
-}
-
-void SentryOptions::deprecated_set_logger_event_mask(BitField<GodotLoggerEventMask> p_mask) {
-	WARN_DEPRECATED_MSG("The \"logger_event_mask\" option is deprecated. Use \"godot_logger.event_mask\" instead.");
-	godot_logger->set_event_mask(p_mask);
-}
-
-void SentryOptions::deprecated_set_logger_breadcrumb_mask(BitField<GodotLoggerEventMask> p_mask) {
-	WARN_DEPRECATED_MSG("The \"logger_breadcrumb_mask\" option is deprecated. Use \"godot_logger.breadcrumb_mask\" instead.");
-	godot_logger->set_breadcrumb_mask(p_mask);
-}
-
-void SentryOptions::deprecated_set_logger_log_mask(BitField<GodotLoggerEventMask> p_mask) {
-	WARN_DEPRECATED_MSG("The \"logger_log_mask\" option is deprecated. Use \"godot_logger.log_mask\" instead.");
-	godot_logger->set_log_mask(p_mask);
-}
-
-void SentryOptions::deprecated_set_logger_limits(const Ref<SentryLoggerLimits> &p_limits) {
-	WARN_DEPRECATED_MSG("The \"logger_limits\" option is deprecated. Use \"godot_logger.limits\" instead.");
-	godot_logger->deprecated_set_limits(p_limits);
-}
-
-void SentryOptions::deprecated_set_enable_logs(bool) {
-	WARN_DEPRECATED_MSG("The \"enable_logs\" option is deprecated, has no effect, and will be removed in version 3.0. Logs are sent when you use SentrySDK.logger or set \"godot_logger.log_mask\".");
-}
-
-void SentryOptions::deprecated_set_enable_metrics(bool) {
-	WARN_DEPRECATED_MSG("The \"enable_metrics\" option is deprecated, has no effect, and will be removed in version 3.0. Metrics are sent when you use SentrySDK.metrics.");
-}
-
 void SentryOptions::set_release(const String &p_release) {
 	ERR_FAIL_NULL(ProjectSettings::get_singleton());
 	String app_name = ProjectSettings::get_singleton()->get_setting("application/config/name", "Unknown Godot project");
@@ -695,7 +589,6 @@ void SentryOptions::_bind_methods() {
 	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::CALLABLE, "before_send_feedback"), set_before_send_feedback, get_before_send_feedback);
 	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::CALLABLE, "before_capture_screenshot"), set_before_capture_screenshot, get_before_capture_screenshot);
 
-	BIND_PROPERTY_READONLY(SentryOptions, PropertyInfo(Variant::OBJECT, "experimental", PROPERTY_HINT_TYPE_STRING, "SentryExperimental", PROPERTY_USAGE_NONE), get_experimental);
 	BIND_PROPERTY_READONLY(SentryOptions, PropertyInfo(Variant::OBJECT, "native", PROPERTY_HINT_TYPE_STRING, "SentryNativeOptions", PROPERTY_USAGE_NONE), get_native);
 	BIND_PROPERTY_READONLY(SentryOptions, PropertyInfo(Variant::OBJECT, "crash_reporter", PROPERTY_HINT_TYPE_STRING, "SentryCrashReporterOptions", PROPERTY_USAGE_NONE), get_crash_reporter);
 	BIND_PROPERTY_READONLY(SentryOptions, PropertyInfo(Variant::OBJECT, "android", PROPERTY_HINT_TYPE_STRING, "SentryAndroidOptions", PROPERTY_USAGE_NONE), get_android);
@@ -716,31 +609,11 @@ void SentryOptions::_bind_methods() {
 		BIND_BITFIELD_FLAG(MASK_SHADER);
 		BIND_BITFIELD_FLAG(MASK_MESSAGE);
 	}
-
-	// DEPRECATED: These properties are deprecated and remain for compatibility reasons.
-	// TODO: Remove these in January 2027 or in version 3.0.
-	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::BOOL, "logger_messages_as_breadcrumbs"), deprecated_set_logger_messages_as_breadcrumbs, deprecated_is_logger_messages_as_breadcrumbs_enabled);
-	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::BOOL, "app_hang_tracking"), deprecated_set_app_hang_tracking, deprecated_get_app_hang_tracking);
-	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::FLOAT, "app_hang_timeout_sec"), deprecated_set_app_hang_timeout_sec, deprecated_get_app_hang_timeout_sec);
-	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::BOOL, "logger_enabled"), deprecated_set_logger_enabled, deprecated_is_logger_enabled);
-	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::BOOL, "logger_include_source"), deprecated_set_logger_include_source, deprecated_is_logger_include_source_enabled);
-	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::BOOL, "logger_include_variables"), deprecated_set_logger_include_variables, deprecated_is_logger_include_variables_enabled);
-	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::INT, "logger_event_mask"), deprecated_set_logger_event_mask, deprecated_get_logger_event_mask);
-	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::INT, "logger_breadcrumb_mask"), deprecated_set_logger_breadcrumb_mask, deprecated_get_logger_breadcrumb_mask);
-	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::INT, "logger_log_mask"), deprecated_set_logger_log_mask, deprecated_get_logger_log_mask);
-	BIND_PROPERTY(SentryOptions, PropertyInfo(Variant::OBJECT, "logger_limits", PROPERTY_HINT_TYPE_STRING, "SentryLoggerLimits", PROPERTY_USAGE_NONE), deprecated_set_logger_limits, deprecated_get_logger_limits);
-
-	// DEPRECATED: Logs and metrics are only sent when their APIs are used, so these toggles are redundant.
-	// TODO: Remove these in version 3.0.
-	BIND_PROPERTY_SIMPLE_DEPRECATED(SentryOptions, Variant::BOOL, enable_logs);
-	BIND_PROPERTY_SIMPLE_DEPRECATED(SentryOptions, Variant::BOOL, enable_metrics);
 }
 
 SentryOptions::SentryOptions() {
 	native.instantiate();
 	crash_reporter.instantiate();
-	experimental.instantiate();
-	experimental->owner = this;
 	android.instantiate();
 	apple.instantiate();
 	web.instantiate();
@@ -748,12 +621,6 @@ SentryOptions::SentryOptions() {
 	godot_logger.instantiate();
 
 	_init_debug_option(DEBUG_DEFAULT);
-}
-
-SentryOptions::~SentryOptions() {
-	if (experimental.is_valid()) {
-		experimental->owner = nullptr;
-	}
 }
 
 } // namespace sentry
