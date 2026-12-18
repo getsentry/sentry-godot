@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump Sentry Android from v8.68.0 to v8.69.0 ([#1178](https://github.com/getsentry/sentry-godot/pull/1178))
+  - [changelog](https://github.com/getsentry/sentry-java/blob/main/CHANGELOG.md#8690)
+  - [diff](https://github.com/getsentry/sentry-java/compare/8.68.0...8.69.0)
+
 ## 2.6.1
 
 ### Fixes
