@@ -33,9 +33,28 @@
 
 ### Dependencies
 
-- Bump Native SDK from v0.17.7 to v1.0.0-beta.2
+- Bump Native SDK from v0.17.8 to v1.0.0-beta.2
   - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#100-beta2)
-  - [diff](https://github.com/getsentry/sentry-native/compare/0.17.7...1.0.0-beta.2)
+  - [diff](https://github.com/getsentry/sentry-native/compare/0.17.8...1.0.0-beta.2)
+
+## 2.6.1
+
+### Fixes
+
+- Fix `SentryTimestamp` warning at editor startup ([#1168](https://github.com/getsentry/sentry-godot/pull/1168))
+- Android: Keep sending C# events from Android 7.1 (API 25) and older after sentry.io moves its TLS certificates to Let's Encrypt in February 2027 ([announcement](https://sentry.io/changelog/were-changing-our-tls-certificate-authority-in-february-2027)). On those devices, the C# SDK's uploads to sentry.io also trust a bundled ISRG Root X1, the Let's Encrypt root they may lack. It skips this when you set `CreateHttpMessageHandler` ([#1177](https://github.com/getsentry/sentry-godot/pull/1177))
+
+### Dependencies
+
+- Bump Sentry Android from v8.67.0 to v8.68.0 ([#1164](https://github.com/getsentry/sentry-godot/pull/1164))
+  - [changelog](https://github.com/getsentry/sentry-java/blob/main/CHANGELOG.md#8680)
+  - [diff](https://github.com/getsentry/sentry-java/compare/8.67.0...8.68.0)
+- Bump Native SDK from v0.17.7 to v0.17.8 ([#1165](https://github.com/getsentry/sentry-godot/pull/1165))
+  - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#0178)
+  - [diff](https://github.com/getsentry/sentry-native/compare/0.17.7...0.17.8)
+- Bump Sentry JavaScript from v11.25.0 to v11.27.0 ([#1166](https://github.com/getsentry/sentry-godot/pull/1166))
+  - [changelog](https://github.com/getsentry/sentry-javascript/blob/develop/CHANGELOG.md#11270)
+  - [diff](https://github.com/getsentry/sentry-javascript/compare/11.25.0...11.27.0)
 
 ## 2.6.0
 

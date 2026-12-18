@@ -196,7 +196,7 @@ void SentryEvent::_bind_methods() {
 	// Runtime-generated fields have no serializable default.
 	ADD_PROPERTY(PropertyInfo(Variant::STRING, "id", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE), "", "get_id");
 	ADD_PROPERTY(PropertyInfo(Variant::STRING, "message"), "set_message", "get_message");
-	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "timestamp", PROPERTY_HINT_RESOURCE_TYPE, "SentryTimestamp"), "set_timestamp", "get_timestamp");
+	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "timestamp", PROPERTY_HINT_RESOURCE_TYPE, "SentryTimestamp", PROPERTY_USAGE_NONE), "set_timestamp", "get_timestamp");
 	ADD_PROPERTY(PropertyInfo(Variant::STRING, "platform", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE), "", "get_platform");
 	ADD_PROPERTY(sentry::make_level_enum_property("level"), "set_level", "get_level");
 	ADD_PROPERTY(PropertyInfo(Variant::STRING, "logger"), "set_logger", "get_logger");
