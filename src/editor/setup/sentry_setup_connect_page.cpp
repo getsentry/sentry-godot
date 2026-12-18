@@ -145,14 +145,15 @@ void SentrySetupConnectPage::_poll_session() {
 }
 
 bool SentrySetupConnectPage::_save_dsn(const String &p_dsn) {
+	// Show the DSN before saving, so one picked in the browser is not lost if saving fails.
+	if (_dsn->get_text().strip_edges() != p_dsn) {
+		_dsn->set_text(p_dsn);
+	}
 	if (!editor::setup::save_dsn(p_dsn)) {
 		_message = "Could not save the DSN to Project Settings.";
 		_update_status();
 		_show_settings_save_error(_message);
 		return false;
-	}
-	if (_dsn->get_text().strip_edges() != p_dsn) {
-		_dsn->set_text(p_dsn);
 	}
 	if (editor::setup::is_valid_dsn(p_dsn)) {
 		// An open or failed sign-in no longer matters once the project is connected.
