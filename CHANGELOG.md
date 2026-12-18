@@ -7,6 +7,7 @@
 - Windows/Linux: The addon package no longer includes crash handlers, the crash reporter, or debug symbols. They ship as separate component zips on the release. To keep native crash reporting, install the crash handlers component ([#1140](https://github.com/getsentry/sentry-godot/pull/1140))
 - Windows/Linux: Use the native crash backend by default. ([#1161](https://github.com/getsentry/sentry-godot/pull/1161))
   - To keep using Crashpad in exported games, select Crashpad under Sentry > Crash Backend in the export preset.
+- Remove the deprecated `SentrySDK.create_event()`. Use `SentryEvent.new()` instead ([#1183](https://github.com/getsentry/sentry-godot/pull/1183))
 - Remove deprecated options. Project Settings are migrated automatically. ([#1182](https://github.com/getsentry/sentry-godot/pull/1182))
   - `SentryOptions.enable_logs`: Logs are always enabled. They are sent when you use `SentrySDK.logger` or set `godot_logger.log_mask`. To drop logs, return `null` from `before_send_log`.
   - `SentryOptions.enable_metrics` and `SentryExperimental.enable_metrics`: Metrics are always enabled. They are sent when you use `SentrySDK.metrics`. To drop metrics, return `null` from `before_send_metric`.

@@ -103,12 +103,3 @@ func test_capture_event_discarded(
 	# The nil ID is dashed in the native layer and undashed on Android and Apple platforms.
 	assert_str(event_id.replace("-", "")).is_equal("00000000000000000000000000000000")
 	assert_str(event_id).is_not_equal(event.id)
-
-
-func test_deprecated_factory_compatibility() -> void:
-	var event: SentryEvent = SentrySDK.create_event()
-	assert_str(event.get_class()).is_equal("SentryEvent")
-	assert_str(event.id).is_not_empty()
-	event.message = "Created with the compatibility factory"
-	var json: String = await capture_event_and_get_json(event)
-	assert_str(json).contains(event.message)
