@@ -201,6 +201,11 @@ void CocoaEvent::set_fingerprint(const PackedStringArray &p_fingerprint) {
 	cocoa_event.fingerprint = string_array_to_objc(p_fingerprint);
 }
 
+Dictionary CocoaEvent::get_context(const String &p_key) const {
+	WARN_PRINT_ONCE("Sentry: SentryEvent.get_context() is not supported on this platform yet.");
+	return Dictionary();
+}
+
 void CocoaEvent::set_context(const String &p_key, const Dictionary &p_value) {
 	ERR_FAIL_NULL(cocoa_event);
 
@@ -236,6 +241,10 @@ void CocoaEvent::merge_context(const String &p_key, const Dictionary &p_value) {
 	}
 
 	cocoa_event.context = mut_contexts;
+}
+
+void CocoaEvent::remove_context(const String &p_key) {
+	WARN_PRINT_ONCE("Sentry: SentryEvent.remove_context() is not supported on this platform yet.");
 }
 
 void CocoaEvent::add_exception(const Exception &p_exception) {

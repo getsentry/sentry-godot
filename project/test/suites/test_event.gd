@@ -71,6 +71,65 @@ func test_event_tags() -> void:
 	assert_str(event.get_tag("test_utf8")).is_equal("Hello 世界! 👋")
 
 
+## SentryEvent context accessors should support reading, setting, merging, and removing contexts.
+func test_event_contexts(
+		_do_skip = OS.get_name() in ["Android", "macOS", "iOS"],
+		_skip_reason = "get_context and remove_context are only supported on Windows, Linux, and Web") -> void:
+	var event := SentryEvent.new()
+	assert_dict(event.get_context("missing")).is_empty()
+
+	event.set_context("character", {
+		"name": "Mighty Fighter",
+		"level": 70,
+		"ratio": 0.5,
+		"active": true,
+		"nullable": null,
+		"items": ["sword", "shield"],
+		"stats": {"hp": 100},
+		"utf8": "Hello 世界! 👋",
+	})
+
+	var ctx := event.get_context("character")
+	assert_str(ctx["name"]).is_equal("Mighty Fighter")
+	assert_int(ctx["level"]).is_equal(70)
+	assert_float(ctx["ratio"]).is_equal_approx(0.5, 0.001)
+	assert_bool(ctx["active"]).is_true()
+	assert_that(ctx["nullable"]).is_null()
+	assert_array(ctx["items"]).is_equal(["sword", "shield"])
+	assert_dict(ctx["stats"]).is_equal({"hp": 100})
+	assert_str(ctx["utf8"]).is_equal("Hello 世界! 👋")
+
+	# Mutating the returned dictionary must not affect the event until set_context() is called.
+	ctx["level"] = 999
+	assert_int(event.get_context("character")["level"]).is_equal(70)
+
+	# merge_context() should update existing keys, add new keys, and preserve untouched keys.
+	event.merge_context("character", {
+		"name": "Spartan",
+		"level": 71,
+		"class": "warrior",
+	})
+	var merged := event.get_context("character")
+	assert_str(merged["name"]).is_equal("Spartan")
+	assert_int(merged["level"]).is_equal(71)
+	assert_str(merged["class"]).is_equal("warrior")
+	assert_dict(merged["stats"]).is_equal({"hp": 100})
+
+	# merge_context() on a non-existent key should create it; empty dictionary should be a no-op.
+	event.merge_context("empty_merge", {})
+	assert_dict(event.get_context("empty_merge")).is_empty()
+	event.merge_context("quest", {"id": "main_1"})
+	assert_dict(event.get_context("quest")).is_equal({"id": "main_1"})
+
+	# remove_context() should remove only the targeted context.
+	event.remove_context("character")
+	assert_dict(event.get_context("character")).is_empty()
+	assert_dict(event.get_context("quest")).is_equal({"id": "main_1"})
+
+	# Removing a non-existent context should be a safe no-op.
+	event.remove_context("non_existent")
+
+
 ## SentryEvent.is_crash() should return false on a custom-created event.
 func test_event_is_crash() -> void:
 	var event := SentryEvent.new()

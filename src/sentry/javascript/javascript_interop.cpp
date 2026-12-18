@@ -347,6 +347,39 @@ int32_t object_to_json(int32_t p_object_id, MarshalData *r_ret) {
 	}, p_object_id, r_ret);
 }
 
+// Returns 1 if object is an Array, 0 if not, or negative number on error.
+int32_t object_is_array(int32_t p_object_id) {
+	return MAIN_THREAD_EM_ASM_INT({
+		try {
+			const obj = window.SentryBridge.getObject($0);
+			if (obj === null || obj === undefined) {
+				return -1;
+			}
+			return Array.isArray(obj) ? 1 : 0;
+		} catch (e) {
+			console.error("Sentry JS interop: object_is_array() failed:", e);
+			return -2;
+		}
+	}, p_object_id);
+}
+
+// Returns an object ID for Object.keys(obj), or 0 on error.
+int32_t object_keys(int32_t p_object_id) {
+	return MAIN_THREAD_EM_ASM_INT({
+		try {
+			const bridge = window.SentryBridge;
+			const obj = bridge.getObject($0);
+			if (obj === null || obj === undefined) {
+				return 0;
+			}
+			return bridge.storeObject(Object.keys(obj));
+		} catch (e) {
+			console.error("Sentry JS interop: object_keys() failed:", e);
+			return 0;
+		}
+	}, p_object_id);
+}
+
 int32_t store_bytes(const PackedByteArray &p_bytes) {
 	return MAIN_THREAD_EM_ASM_INT({
 		try {
@@ -620,6 +653,15 @@ String JSObject::to_json() const {
 	String json = String::utf8(jsonData.c);
 	free((void *)jsonData.c);
 	return json;
+}
+
+bool JSObject::is_array() const {
+	int32_t result = em_js::object_is_array(id);
+	return result == 1;
+}
+
+JSObjectPtr JSObject::get_keys() const {
+	return from_id(em_js::object_keys(id));
 }
 
 JSObject::~JSObject() {
