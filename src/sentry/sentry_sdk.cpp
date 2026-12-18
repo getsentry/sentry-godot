@@ -363,11 +363,6 @@ String SentrySDK::get_last_event_id() const {
 	return internal_sdk->get_last_event_id();
 }
 
-Ref<SentryEvent> SentrySDK::create_event() const {
-	WARN_DEPRECATED_MSG("SentrySDK.create_event() is deprecated and will be removed in version 3.0. Use SentryEvent.new() instead.");
-	return memnew(SentryEvent);
-}
-
 String SentrySDK::capture_event(const Ref<SentryEvent> &p_event) {
 	ERR_FAIL_COND_V_MSG(p_event.is_null(), "", "Sentry: Can't capture event - event object is null.");
 	return internal_sdk->capture_event(get_current_scope(), p_event);
@@ -703,7 +698,6 @@ void SentrySDK::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("remove_tag", "key"), &SentrySDK::remove_tag);
 	ClassDB::bind_method(D_METHOD("set_user", "user"), &SentrySDK::set_user);
 	ClassDB::bind_method(D_METHOD("remove_user"), &SentrySDK::remove_user);
-	ClassDB::bind_method(D_METHOD("create_event"), &SentrySDK::create_event);
 	ClassDB::bind_method(D_METHOD("capture_event", "event"), &SentrySDK::capture_event);
 	ClassDB::bind_method(D_METHOD("capture_feedback", "feedback"), &SentrySDK::capture_feedback);
 	ClassDB::bind_method(D_METHOD("add_attachment", "attachment"), &SentrySDK::add_attachment);
