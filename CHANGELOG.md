@@ -10,6 +10,9 @@
 - Bump Cocoa SDK from v9.37.0 to v9.37.1 ([#1180](https://github.com/getsentry/sentry-godot/pull/1180))
   - [changelog](https://github.com/getsentry/sentry-cocoa/blob/main/CHANGELOG.md#9371)
   - [diff](https://github.com/getsentry/sentry-cocoa/compare/9.37.0...9.37.1)
+- Bump Sentry JavaScript from v11.27.0 to v11.28.0 ([#1179](https://github.com/getsentry/sentry-godot/pull/1179))
+  - [changelog](https://github.com/getsentry/sentry-javascript/blob/develop/CHANGELOG.md#11280)
+  - [diff](https://github.com/getsentry/sentry-javascript/compare/11.27.0...11.28.0)
 
 ## 2.6.1
 
