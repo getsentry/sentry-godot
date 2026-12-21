@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- Web: The SDK now adds a leading slash to custom tunnel paths if missing and removes a trailing slash by default. If your server requires a trailing slash, enable `tunnel_trailing_slash` even if `tunnel_path` already ends in `/` ([#1179](https://github.com/getsentry/sentry-godot/pull/1179))
+
 ### Dependencies
 
 - Bump Sentry Android from v8.68.0 to v8.69.0 ([#1178](https://github.com/getsentry/sentry-godot/pull/1178))
