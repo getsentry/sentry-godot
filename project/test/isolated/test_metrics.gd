@@ -53,6 +53,17 @@ func test_gauge() -> void:
 	SentrySDK.metrics.gauge("cpu_temperature", 72.5)
 
 
+func test_gauge_values_outside_int64_range() -> void:
+	var values: Array[float] = []
+	metric_processed.connect(func(metric: SentryMetric):
+		values.append(metric.value)
+		metric.value = -1.0e20
+		values.append(metric.value)
+	, CONNECT_ONE_SHOT)
+	SentrySDK.metrics.gauge("large_gauge", 1.0e20)
+	assert_array(values).is_equal([1.0e20, -1.0e20])
+
+
 func test_gauge_with_unit() -> void:
 	metric_processed.connect(func(metric: SentryMetric):
 		assert_str(metric.name).is_equal("memory_usage")
