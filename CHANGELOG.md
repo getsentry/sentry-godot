@@ -1,5 +1,43 @@
 # Changelog
 
+## 3.0.0-beta.1
+
+### Breaking changes
+
+- Windows/Linux: The addon package no longer includes crash handlers, the crash reporter, or debug symbols. They ship as separate component zips on the release. To keep native crash reporting, install the crash handlers component ([#1140](https://github.com/getsentry/sentry-godot/pull/1140))
+- Windows/Linux: Use the native crash backend by default. ([#1161](https://github.com/getsentry/sentry-godot/pull/1161))
+  - To keep using Crashpad in exported games, select Crashpad under Sentry > Crash Backend in the export preset.
+- Remove the deprecated `SentrySDK.create_event()`. Use `SentryEvent.new()` instead ([#1183](https://github.com/getsentry/sentry-godot/pull/1183))
+- Remove deprecated options. Project Settings are migrated automatically. ([#1182](https://github.com/getsentry/sentry-godot/pull/1182))
+  - `SentryOptions.enable_logs`: Logs are always enabled. They are sent when you use `SentrySDK.logger` or set `godot_logger.log_mask`. To drop logs, return `null` from `before_send_log`.
+  - `SentryOptions.enable_metrics` and `SentryExperimental.enable_metrics`: Metrics are always enabled. They are sent when you use `SentrySDK.metrics`. To drop metrics, return `null` from `before_send_metric`.
+  - `SentryExperimental.before_send_metric`: Use `SentryOptions.before_send_metric` instead.
+  - `SentryOptions.app_hang_tracking`: Use `enable_app_hang_tracking` instead.
+  - `SentryOptions.app_hang_timeout_sec`: Use `app_hang_timeout_ms` instead.
+  - `SentryOptions.logger_*` options: Use the matching options in `SentryOptions.godot_logger` instead:
+    - `logger_enabled` → `godot_logger.enabled`
+    - `logger_include_source` → `godot_logger.include_source_context`
+    - `logger_include_variables` → `godot_logger.include_variables`
+    - `logger_event_mask` → `godot_logger.event_mask`
+    - `logger_breadcrumb_mask` → `godot_logger.breadcrumb_mask`
+    - `logger_log_mask` → `godot_logger.log_mask`
+    - `logger_limits` → `godot_logger.limits`
+  - `SentryOptions.logger_messages_as_breadcrumbs`: Set the `MASK_MESSAGE` flag in `godot_logger.breadcrumb_mask` instead.
+  - `SentryOptions.experimental` and the `SentryExperimental` class: Removed, as they have no options left.
+  - .NET: `SentryGodotOptions.EnableLogs` and `EnableMetrics`: Logs and metrics are always enabled. To drop them, return `null` from `SetBeforeSendLog` or `SetBeforeSendMetric`, respectively.
+- .NET: Remove the deprecated `SentrySdk.PauseSession()`, `ResumeSession()`, `CaptureSession()`, `IsSessionActive`, and `EndSession(status)` overload. Use `StartSession()` and `EndSession()` instead ([#1184](https://github.com/getsentry/sentry-godot/pull/1184))
+
+### Features
+
+- Add a dialog to install, update, and remove SDK components, such as crash handlers and the crash reporter, from the editor at Project > Tools > Sentry > Manage Components ([#1143](https://github.com/getsentry/sentry-godot/pull/1143))
+- Add a wizard to guide users through first-time setup of the SDK ([#1160](https://github.com/getsentry/sentry-godot/pull/1160))
+
+### Dependencies
+
+- Bump Native SDK from v0.17.8 to v1.0.0-beta.2
+  - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#100-beta2)
+  - [diff](https://github.com/getsentry/sentry-native/compare/0.17.8...1.0.0-beta.2)
+
 ## Unreleased (3.0.0-beta.1)
 
 ### Breaking changes
