@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- Linux: Prevent SDK initialization from waking a suspended NVIDIA GPU and delaying game startup by about two seconds on laptops with hybrid graphics ([#1188](https://github.com/getsentry/sentry-godot/pull/1188))
+
 ### Dependencies
 
 - Bump Sentry Android from v8.68.0 to v8.69.0 ([#1178](https://github.com/getsentry/sentry-godot/pull/1178))
