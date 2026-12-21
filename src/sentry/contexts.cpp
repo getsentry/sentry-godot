@@ -3,6 +3,7 @@
 #include "gen/sdk_version.gen.h"
 #include "sentry/engine_lifecycle/engine_lifecycle.h"
 #include "sentry/environment.h"
+#include "sentry/platform/platform.h"
 #include "sentry/sentry_sdk.h"
 #include "sentry/util/memory_info.h"
 
@@ -283,7 +284,8 @@ Dictionary make_gpu_context() {
 	// Device type.
 	// TODO: Custom key. Keep or remove?
 	String device_type = "Unknown";
-	switch (RenderingServer::get_singleton()->get_video_adapter_type()) {
+	const auto adapter_type = RenderingServer::get_singleton()->get_video_adapter_type();
+	switch (adapter_type) {
 		case RenderingDevice::DEVICE_TYPE_OTHER: {
 			device_type = "Other";
 		} break;
@@ -305,11 +307,12 @@ Dictionary make_gpu_context() {
 	}
 	gpu_context["device_type"] = device_type;
 
-	// Driver info.
-	PackedStringArray driver_info = OS::get_singleton()->get_video_adapter_driver_info();
-	if (driver_info.size() >= 2) {
-		gpu_context["driver_name"] = driver_info[0];
-		gpu_context["driver_version"] = driver_info[1];
+	const platform::GpuDriverInfo driver_info = platform::get_video_adapter_driver_info(adapter_vendor, adapter_type);
+	if (!driver_info.name.is_empty()) {
+		gpu_context["driver_name"] = driver_info.name;
+	}
+	if (!driver_info.version.is_empty()) {
+		gpu_context["driver_version"] = driver_info.version;
 	}
 
 	return gpu_context;
