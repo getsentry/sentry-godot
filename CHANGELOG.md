@@ -5,6 +5,7 @@
 ### Fixes
 
 - Linux: Prevent SDK initialization from waking a suspended NVIDIA GPU and delaying game startup by about two seconds on laptops with hybrid graphics ([#1188](https://github.com/getsentry/sentry-godot/pull/1188))
+- Web: The SDK now adds a leading slash to custom tunnel paths if missing and removes a trailing slash by default. If your server requires a trailing slash, enable `tunnel_trailing_slash` even if `tunnel_path` already ends in `/` ([#1179](https://github.com/getsentry/sentry-godot/pull/1179))
 
 ### Dependencies
 
@@ -14,6 +15,9 @@
 - Bump Cocoa SDK from v9.37.0 to v9.37.1 ([#1180](https://github.com/getsentry/sentry-godot/pull/1180))
   - [changelog](https://github.com/getsentry/sentry-cocoa/blob/main/CHANGELOG.md#9371)
   - [diff](https://github.com/getsentry/sentry-cocoa/compare/9.37.0...9.37.1)
+- Bump Sentry JavaScript from v11.27.0 to v11.28.0 ([#1179](https://github.com/getsentry/sentry-godot/pull/1179))
+  - [changelog](https://github.com/getsentry/sentry-javascript/blob/develop/CHANGELOG.md#11280)
+  - [diff](https://github.com/getsentry/sentry-javascript/compare/11.27.0...11.28.0)
 
 ## 2.6.1
 

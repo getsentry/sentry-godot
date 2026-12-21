@@ -20,10 +20,11 @@
 			Prefixes the tunnel path, including an explicit [member tunnel_path]. For example, [code]"/game"[/code] with [code]"/events"[/code] sends uploads to [code]"/game/events"[/code]. An empty string adds no prefix.
 		</member>
 		<member name="tunnel_path" type="String" setter="set_tunnel_path" getter="get_tunnel_path" default="&quot;&quot;">
-			Sets the tunnel path on the game's origin, such as [code]"/events"[/code]. An empty string derives a stable path from [member SentryOptions.dsn].
+			Sets the tunnel path on the game's origin. The SDK adds a leading slash if missing and removes a trailing slash before applying [member tunnel_trailing_slash]. For example, [code]"events/"[/code] becomes [code]"/events"[/code] by default.
+			An empty string or [code]"/"[/code] derives a stable path from [member SentryOptions.dsn].
 		</member>
 		<member name="tunnel_trailing_slash" type="bool" setter="set_tunnel_trailing_slash" getter="get_tunnel_trailing_slash" default="false">
-			If [code]true[/code], appends [code]/[/code] to the tunnel path. Use this when the server requires a trailing slash, including for a DSN-derived path.
+			If [code]true[/code], appends [code]/[/code] to the tunnel path, including a DSN-derived path. Enable this if your server requires a trailing slash, even if [member tunnel_path] already ends in [code]/[/code].
 		</member>
 	</members>
 </class>

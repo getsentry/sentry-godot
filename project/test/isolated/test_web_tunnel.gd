@@ -63,6 +63,11 @@ func test_explicit_path_with_base_path_and_trailing_slash() -> void:
 	assert_str(url).is_equal("/game/events/")
 
 
-func test_path_containing_a_trailing_slash() -> void:
+func test_explicit_path_strips_trailing_slash_when_disabled() -> void:
 	var url: String = await _capture_with_tunnel(true, "/events/", "", false)
+	assert_str(url).is_equal("/events")
+
+
+func test_explicit_path_keeps_one_trailing_slash_when_enabled() -> void:
+	var url: String = await _capture_with_tunnel(true, "/events/", "", true)
 	assert_str(url).is_equal("/events/")
