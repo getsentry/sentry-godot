@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Features
+
+- Add context accessors to SentryEvent ([#1175](https://github.com/getsentry/sentry-godot/pull/1175))
+
 ### Fixes
 
 - Fix `SentryTimestamp` warning at editor startup ([#1168](https://github.com/getsentry/sentry-godot/pull/1168))

@@ -51,14 +51,6 @@
 				Useful for distinguishing crash reports from other event types such as logs or script errors.
 			</description>
 		</method>
-		<method name="merge_context">
-			<return type="void" />
-			<param index="0" name="key" type="String" />
-			<param index="1" name="value" type="Dictionary" />
-			<description>
-				Merges [param value] into the context with the specified [param key]. Existing keys in that context matching keys in [param value] are overwritten, while other keys are preserved. If no context with [param key] exists, a new context is created unless [param value] is empty.
-			</description>
-		</method>
 		<method name="remove_context">
 			<return type="void" />
 			<param index="0" name="key" type="String" />

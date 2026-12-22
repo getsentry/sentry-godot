@@ -121,9 +121,6 @@ void SentryEvent::set_context(const String &p_key, const Dictionary &p_value) {
 
 void SentryEvent::merge_context(const String &p_key, const Dictionary &p_value) {
 	ERR_FAIL_COND_MSG(p_key.is_empty(), "Sentry: Can't merge context with an empty key.");
-	if (p_value.is_empty()) {
-		return;
-	}
 	_impl->merge_context(p_key, p_value);
 }
 
@@ -204,7 +201,6 @@ void SentryEvent::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_fingerprint", "fingerprint"), &SentryEvent::set_fingerprint);
 	ClassDB::bind_method(D_METHOD("get_context", "key"), &SentryEvent::get_context);
 	ClassDB::bind_method(D_METHOD("set_context", "key", "value"), &SentryEvent::set_context);
-	ClassDB::bind_method(D_METHOD("merge_context", "key", "value"), &SentryEvent::merge_context);
 	ClassDB::bind_method(D_METHOD("remove_context", "key"), &SentryEvent::remove_context);
 	ClassDB::bind_method(D_METHOD("is_crash"), &SentryEvent::is_crash);
 	ClassDB::bind_method(D_METHOD("to_json"), &SentryEvent::to_json);
