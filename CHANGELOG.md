@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- Web: Fix integer overflow when reading large numbers from JavaScript ([#1189](https://github.com/getsentry/sentry-godot/pull/1189))
 - Linux: Prevent SDK initialization from waking a suspended NVIDIA GPU and delaying game startup by about two seconds on laptops with hybrid graphics ([#1188](https://github.com/getsentry/sentry-godot/pull/1188))
 - Web: The SDK now adds a leading slash to custom tunnel paths if missing and removes a trailing slash by default. If your server requires a trailing slash, enable `tunnel_trailing_slash` even if `tunnel_path` already ends in `/` ([#1179](https://github.com/getsentry/sentry-godot/pull/1179))
 

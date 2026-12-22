@@ -105,7 +105,8 @@ int32_t object_get(int32_t p_object_id, const char* p_property, MarshalData *r_r
 				return 1;
 			}
 			if (type === "number") {
-				if (Number.isInteger(result)) {
+				const int64Limit = 2 ** 63;
+				if (Number.isInteger(result) && result >= -int64Limit && result < int64Limit) {
 					HEAP64[retPtr >> 3] = BigInt(result);
 					return 2;
 				} else {
@@ -214,7 +215,8 @@ int32_t call_method(int32_t p_object_id, const char *p_method, const MarshalData
 				return 1;
 			}
 			if (type === "number") {
-				if (Number.isInteger(result)) {
+				const int64Limit = 2 ** 63;
+				if (Number.isInteger(result) && result >= -int64Limit && result < int64Limit) {
 					HEAP64[retPtr >> 3] = BigInt(result);
 					return 2;
 				} else {
