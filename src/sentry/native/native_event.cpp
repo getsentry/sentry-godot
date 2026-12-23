@@ -32,7 +32,7 @@ void sentry_event_merge_context(sentry_value_t p_event, const char *p_context_na
 
 	// Check if context exists and update or add it.
 	sentry_value_t ctx = sentry_value_get_by_key(contexts, p_context_name);
-	if (!sentry_value_is_null(ctx)) {
+	if (sentry_value_get_type(ctx) == SENTRY_VALUE_TYPE_OBJECT) {
 		// If context exists, update it with new values.
 		const Array &updated_keys = p_context.keys();
 		for (int i = 0; i < updated_keys.size(); i++) {
@@ -221,6 +221,17 @@ void NativeEvent::set_fingerprint(const PackedStringArray &p_fingerprint) {
 	}
 }
 
+Dictionary NativeEvent::get_context(const String &p_key) const {
+	sentry_value_t contexts = sentry_value_get_by_key(native_event, "contexts");
+	if (!sentry_value_is_null(contexts)) {
+		sentry_value_t value = sentry_value_get_by_key(contexts, p_key.utf8().get_data());
+		if (sentry_value_get_type(value) == SENTRY_VALUE_TYPE_OBJECT) {
+			return sentry::native::sentry_value_to_variant(value);
+		}
+	}
+	return Dictionary();
+}
+
 void NativeEvent::set_context(const String &p_key, const Dictionary &p_value) {
 	sentry_value_t contexts = sentry_value_get_by_key(native_event, "contexts");
 	if (sentry_value_is_null(contexts)) {
@@ -232,6 +243,13 @@ void NativeEvent::set_context(const String &p_key, const Dictionary &p_value) {
 
 void NativeEvent::merge_context(const String &p_key, const Dictionary &p_value) {
 	sentry_event_merge_context(native_event, p_key.utf8().get_data(), p_value);
+}
+
+void NativeEvent::remove_context(const String &p_key) {
+	sentry_value_t contexts = sentry_value_get_by_key(native_event, "contexts");
+	if (!sentry_value_is_null(contexts)) {
+		sentry_value_remove_by_key(contexts, p_key.utf8().get_data());
+	}
 }
 
 void NativeEvent::add_exception(const Exception &p_exception) {

@@ -16,6 +16,14 @@
 	<tutorials>
 	</tutorials>
 	<methods>
+		<method name="get_context" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="key" type="String" />
+			<description>
+				Returns a dictionary copy of the context data with the specified [param key], or an empty dictionary if no context with that key exists.
+				[b]Platform support:[/b] Supported on Windows, Linux, and Web. Returns an empty dictionary on other platforms.
+			</description>
+		</method>
 		<method name="get_exception_count" qualifiers="const">
 			<return type="int" />
 			<description>
@@ -41,6 +49,14 @@
 			<description>
 				Returns [code]true[/code] if this event is considered terminal, meaning it was triggered by a crash or unrecoverable failure.
 				Useful for distinguishing crash reports from other event types such as logs or script errors.
+			</description>
+		</method>
+		<method name="remove_context">
+			<return type="void" />
+			<param index="0" name="key" type="String" />
+			<description>
+				Removes the context with the specified [param key] from the event.
+				[b]Platform support:[/b] Supported on Windows, Linux, and Web. Has no effect on other platforms.
 			</description>
 		</method>
 		<method name="remove_extra">

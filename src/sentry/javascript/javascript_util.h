@@ -16,4 +16,6 @@ String attributes_to_json(const Dictionary &p_attributes);
 Variant sentry_js_object_get_attribute(const JSObjectPtr &p_object, const String &p_name);
 void sentry_js_object_set_attribute(const JSObjectPtr &p_object, const String &p_name, const Variant &p_value);
 
+Variant js_value_to_variant(const JSValue &p_value, int p_depth = 0);
+
 } //namespace sentry::javascript

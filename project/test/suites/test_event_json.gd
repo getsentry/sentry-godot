@@ -248,6 +248,100 @@ func test_event_json_with_event_context() -> void:
 		.verify()
 
 
+## SentryEvent.get_context() should return a copy of the context dictionary.
+func test_event_json_context_get(
+		_do_skip = OS.get_name() in ["Android", "macOS", "iOS"],
+		_skip_reason = "get_context is only supported on Windows, Linux, and Web") -> void:
+	var event := SentryEvent.new()
+	assert_dict(event.get_context("missing")).is_empty()
+
+	event.set_context("character", {
+		"name": "Mighty Fighter",
+		"level": 70,
+		"ratio": 0.5,
+		"active": true,
+		"nullable": null,
+		"items": ["sword", "shield"],
+		"stats": {"hp": 100},
+		"utf8": "Hello 世界! 👋",
+	})
+
+	var ctx := event.get_context("character")
+	assert_str(ctx["name"]).is_equal("Mighty Fighter")
+	assert_int(ctx["level"]).is_equal(70)
+	assert_float(ctx["ratio"]).is_equal_approx(0.5, 0.001)
+	assert_bool(ctx["active"]).is_true()
+	assert_that(ctx["nullable"]).is_null()
+	assert_array(ctx["items"]).is_equal(["sword", "shield"])
+	assert_dict(ctx["stats"]).is_equal({"hp": 100})
+	assert_str(ctx["utf8"]).is_equal("Hello 世界! 👋")
+
+	# Mutating the returned dictionary must not affect the event until set_context() is called.
+	ctx["level"] = 999
+	assert_int(event.get_context("character")["level"]).is_equal(70)
+
+
+## SentryEvent.remove_context() should omit removed context from serialized JSON.
+func test_event_json_context_remove(
+		_do_skip = OS.get_name() in ["Android", "macOS", "iOS"],
+		_skip_reason = "remove_context is only supported on Windows, Linux, and Web") -> void:
+	var event := SentryEvent.new()
+	event.set_context("character", {
+		"name": "Mighty Fighter",
+	})
+	event.set_context("temporary", {
+		"flag": true,
+	})
+	event.remove_context("temporary")
+	assert_dict(event.get_context("temporary")).is_empty()
+
+	# Removing a missing key should be a safe no-op.
+	event.remove_context("non_existent")
+
+	var json := event.to_json()
+
+	assert_json(json).describe("Untouched context remains present") \
+		.at("/contexts/character") \
+		.is_object() \
+		.must_contain("name", "Mighty Fighter") \
+		.verify()
+
+	assert_json(json).describe("Removed context is absent from event JSON") \
+		.at("/contexts") \
+		.must_not_contain("temporary") \
+		.verify()
+
+
+## SentryEvent context accessors should work inside before_send.
+func test_event_json_context_accessors_in_before_send(
+		_do_skip = OS.get_name() in ["Android", "macOS", "iOS"],
+		_skip_reason = "get_context and remove_context are only supported on Windows, Linux, and Web") -> void:
+	var observed := {}
+	SentrySDK._set_before_send(func(ev: SentryEvent) -> SentryEvent:
+		observed["godot_engine"] = ev.get_context("godot_engine")
+		var eng := ev.get_context("godot_engine")
+		eng["custom_field"] = "from_get_set"
+		ev.set_context("godot_engine", eng)
+		ev.remove_context("environment")
+		return _before_send(ev))
+
+	var event := SentryEvent.new()
+	var json: String = await capture_event_and_get_json(event)
+
+	assert_dict(observed.get("godot_engine", {})).is_not_empty()
+
+	assert_json(json).describe("Context updated via get_context + set_context in before_send") \
+		.at("/contexts/godot_engine") \
+		.is_object() \
+		.must_contain("custom_field", "from_get_set") \
+		.verify()
+
+	assert_json(json).describe("Context removed via remove_context in before_send") \
+		.at("/contexts") \
+		.must_not_contain("environment") \
+		.verify()
+
+
 ## SentryEvent.set_fingerprint() should set the grouping fingerprint on the event.
 func test_event_json_with_event_fingerprint() -> void:
 	var event := SentryEvent.new()

@@ -1,5 +1,6 @@
 #include "javascript_event.h"
 
+#include "sentry/javascript/javascript_util.h"
 #include "sentry/util/json_writer.h"
 #include "sentry/uuid.h"
 
@@ -229,6 +230,21 @@ void JavaScriptEvent::set_fingerprint(const PackedStringArray &p_fingerprint) {
 	js_obj->set_property_from_json("fingerprint", JSON::stringify(p_fingerprint).utf8().get_data());
 }
 
+Dictionary JavaScriptEvent::get_context(const String &p_key) const {
+	ERR_FAIL_COND_V(!js_obj, Dictionary());
+	JSObjectPtr all_contexts_jso = js_obj->get("contexts").as_object();
+	if (all_contexts_jso) {
+		JSValue ctx_val = all_contexts_jso->get(p_key.utf8().get_data());
+		if (ctx_val.get_type() == JSValueType::OBJECT) {
+			Variant value = js_value_to_variant(ctx_val);
+			if (value.get_type() == Variant::DICTIONARY) {
+				return value;
+			}
+		}
+	}
+	return Dictionary();
+}
+
 void JavaScriptEvent::set_context(const String &p_key, const Dictionary &p_value) {
 	ERR_FAIL_COND(!js_obj);
 	JSObjectPtr all_contexts_jso = js_obj->get_or_create_object_property("contexts");
@@ -247,6 +263,14 @@ void JavaScriptEvent::merge_context(const String &p_key, const Dictionary &p_val
 		if (context_jso) {
 			context_jso->merge_properties_from_json(JSON::stringify(p_value).utf8().get_data());
 		}
+	}
+}
+
+void JavaScriptEvent::remove_context(const String &p_key) {
+	ERR_FAIL_COND(!js_obj);
+	JSObjectPtr all_contexts_jso = js_obj->get("contexts").as_object();
+	if (all_contexts_jso) {
+		all_contexts_jso->delete_property(p_key.utf8().get_data());
 	}
 }
 

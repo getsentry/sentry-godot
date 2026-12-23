@@ -83,7 +83,9 @@ public:
 	void set_fingerprint(const PackedStringArray &p_fingerprint);
 
 	void set_context(const String &p_key, const Dictionary &p_value);
+	Dictionary get_context(const String &p_key) const;
 	void merge_context(const String &p_key, const Dictionary &p_value);
+	void remove_context(const String &p_key);
 
 	void add_exception(const Exception &p_exception);
 
