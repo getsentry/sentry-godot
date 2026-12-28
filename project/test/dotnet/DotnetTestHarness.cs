@@ -153,6 +153,9 @@ public partial class DotnetTestHarness : RefCounted
             _receivedOptions["auto_metrics:memory_metrics_interval_sec"] = options.AutoMetrics.MemoryMetricsIntervalSec;
             _receivedOptions["auto_metrics:enable_network_metrics"] = options.AutoMetrics.EnableNetworkMetrics;
             _receivedOptions["auto_metrics:network_metrics_interval_sec"] = options.AutoMetrics.NetworkMetricsIntervalSec;
+            _receivedOptions["experimental:session_replay:session_sample_rate"] = options.Experimental.SessionReplay.SessionSampleRate;
+            _receivedOptions["experimental:session_replay:on_error_sample_rate"] = options.Experimental.SessionReplay.OnErrorSampleRate;
+            _receivedOptions["experimental:session_replay:quality"] = (int)options.Experimental.SessionReplay.Quality;
             _receivedOptions["godot_logger:enabled"] = options.GodotLogger.Enabled;
             _receivedOptions["godot_logger:include_source_context"] = options.GodotLogger.IncludeSourceContext;
             _receivedOptions["godot_logger:include_variables"] = options.GodotLogger.IncludeVariables;
@@ -220,6 +223,9 @@ public partial class DotnetTestHarness : RefCounted
             options.AutoMetrics.MemoryMetricsIntervalSec = 45.0;
             options.AutoMetrics.EnableNetworkMetrics = false;
             options.AutoMetrics.NetworkMetricsIntervalSec = 15.0;
+            options.Experimental.SessionReplay.SessionSampleRate = 0.35;
+            options.Experimental.SessionReplay.OnErrorSampleRate = 0.45;
+            options.Experimental.SessionReplay.Quality = SentryReplayQuality.High;
             options.GodotLogger.Enabled = true;
             options.GodotLogger.IncludeSourceContext = true;
             options.GodotLogger.IncludeVariables = false;

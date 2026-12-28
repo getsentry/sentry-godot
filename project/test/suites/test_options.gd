@@ -258,3 +258,21 @@ func test_callback_properties(property: String, test_parameters := [
 	options.set(property, callback)
 	assert_that(options.get(property)).is_equal(callback)
 	options.set(property, prev)
+
+
+func test_session_replay_defaults() -> void:
+	var replay: SentryReplayOptions = options.experimental.session_replay
+	assert_float(replay.session_sample_rate).is_equal(0.0)
+	assert_float(replay.on_error_sample_rate).is_equal(0.0)
+	assert_int(replay.quality).is_equal(SentryReplayOptions.QUALITY_MEDIUM)
+
+
+@warning_ignore("unused_parameter")
+func test_session_replay_sample_rates_are_clamped(property: String, test_parameters := [
+		["session_sample_rate"],
+		["on_error_sample_rate"],
+]) -> void:
+	var replay: SentryReplayOptions = options.experimental.session_replay
+	for case: Array in [[0.25, 0.25], [1.0, 1.0], [-0.5, 0.0], [1.5, 1.0], [INF, 1.0], [-INF, 0.0], [NAN, 0.0]]:
+		replay.set(property, case[0])
+		assert_float(replay.get(property)).is_equal(case[1])

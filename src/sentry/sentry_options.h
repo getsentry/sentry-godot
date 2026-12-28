@@ -188,6 +188,51 @@ public:
 	_FORCE_INLINE_ bool is_any_enabled() const { return enable_frame_metrics || enable_rendering_metrics || enable_memory_metrics || enable_network_metrics; }
 };
 
+class SentryReplayOptions : public RefCounted {
+	GDCLASS(SentryReplayOptions, RefCounted);
+
+public:
+	enum Quality {
+		QUALITY_LOW = 0,
+		QUALITY_MEDIUM = 1,
+		QUALITY_HIGH = 2,
+	};
+
+	SIMPLE_PROPERTY(Quality, quality, QUALITY_MEDIUM);
+
+private:
+	double _session_sample_rate = 0.0;
+	double _on_error_sample_rate = 0.0;
+
+protected:
+	static void _bind_methods();
+
+public:
+	_FORCE_INLINE_ double get_session_sample_rate() const { return _session_sample_rate; }
+	void set_session_sample_rate(double p_sample_rate);
+
+	_FORCE_INLINE_ double get_on_error_sample_rate() const { return _on_error_sample_rate; }
+	void set_on_error_sample_rate(double p_sample_rate);
+
+	_FORCE_INLINE_ bool is_enabled() const { return _session_sample_rate > 0.0 || _on_error_sample_rate > 0.0; }
+};
+
+// Options for features that are not yet stable.
+class SentryExperimentalOptions : public RefCounted {
+	GDCLASS(SentryExperimentalOptions, RefCounted);
+
+private:
+	Ref<SentryReplayOptions> session_replay;
+
+protected:
+	static void _bind_methods();
+
+public:
+	_FORCE_INLINE_ Ref<SentryReplayOptions> get_session_replay() const { return session_replay; }
+
+	SentryExperimentalOptions();
+};
+
 // Main Sentry options.
 class SentryOptions : public RefCounted {
 	GDCLASS(SentryOptions, RefCounted);
@@ -248,6 +293,7 @@ private:
 	Ref<SentryWebOptions> web;
 	Ref<SentryAutoMetricsOptions> auto_metrics;
 	Ref<SentryGodotLoggerOptions> godot_logger;
+	Ref<SentryExperimentalOptions> experimental;
 
 	Callable before_send;
 	Callable before_send_transaction;
@@ -372,6 +418,7 @@ public:
 	_FORCE_INLINE_ Ref<SentryWebOptions> get_web() const { return web; }
 	_FORCE_INLINE_ Ref<SentryAutoMetricsOptions> get_auto_metrics() const { return auto_metrics; }
 	_FORCE_INLINE_ Ref<SentryGodotLoggerOptions> get_godot_logger() const { return godot_logger; }
+	_FORCE_INLINE_ Ref<SentryExperimentalOptions> get_experimental() const { return experimental; }
 
 	_FORCE_INLINE_ bool should_capture_event(GodotErrorType p_error_type) { return godot_logger->get_event_mask().has_flag(sentry::godot_error_type_as_mask(p_error_type)); }
 	_FORCE_INLINE_ bool should_capture_breadcrumb(GodotErrorType p_error_type) { return godot_logger->get_breadcrumb_mask().has_flag(sentry::godot_error_type_as_mask(p_error_type)); }
@@ -411,3 +458,5 @@ VARIANT_ENUM_CAST(sentry::SentryNativeOptions::ThreadStackwalkMode);
 VARIANT_ENUM_CAST(sentry::SentryNativeOptions::CrashUploadMode);
 
 VARIANT_ENUM_CAST(sentry::SentryCrashReporterOptions::View);
+
+VARIANT_ENUM_CAST(sentry::SentryReplayOptions::Quality);

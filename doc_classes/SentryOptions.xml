@@ -141,6 +141,9 @@
 			This option defaults to [code]{auto}[/code], which automatically detects the environment based on the current runtime context and sets it to one of the following values: [code]editor_dev[/code], [code]editor_dev_run[/code], [code]export_debug[/code], [code]export_release[/code], or [code]dedicated_server[/code].
 			To learn more, visit [url=https://docs.sentry.io/platforms/godot/configuration/environments/]Environments documentation[/url].
 		</member>
+		<member name="experimental" type="SentryExperimentalOptions" setter="" getter="get_experimental">
+			Configures experimental features. Use this to enable and configure features that are not yet stable or generally available in this SDK.
+		</member>
 		<member name="godot_logger" type="SentryGodotLoggerOptions" setter="" getter="get_godot_logger">
 			Configures the capture of Godot errors and log messages as Sentry events, breadcrumbs, and logs. See [SentryGodotLoggerOptions].
 		</member>

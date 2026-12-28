@@ -21,6 +21,10 @@ uint64_t normalize_metrics_interval_usec(double p_interval_sec) {
 	return static_cast<uint64_t>(p_interval_sec * 1'000'000.0);
 }
 
+double _normalize_sample_rate(double p_sample_rate) {
+	return Math::is_nan(p_sample_rate) ? 0.0 : CLAMP(p_sample_rate, 0.0, 1.0);
+}
+
 void _define_setting(const String &p_setting, const Variant &p_default, bool p_basic = true) {
 	if (!ProjectSettings::get_singleton()->has_setting(p_setting)) {
 		ProjectSettings::get_singleton()->set(p_setting, p_default);
@@ -208,6 +212,36 @@ void SentryAutoMetricsOptions::_bind_methods() {
 	BIND_PROPERTY_SIMPLE(SentryAutoMetricsOptions, Variant::FLOAT, network_metrics_interval_sec);
 }
 
+// *** SentryReplayOptions
+
+void SentryReplayOptions::set_session_sample_rate(double p_sample_rate) {
+	_session_sample_rate = _normalize_sample_rate(p_sample_rate);
+}
+
+void SentryReplayOptions::set_on_error_sample_rate(double p_sample_rate) {
+	_on_error_sample_rate = _normalize_sample_rate(p_sample_rate);
+}
+
+void SentryReplayOptions::_bind_methods() {
+	BIND_PROPERTY(SentryReplayOptions, PropertyInfo(Variant::FLOAT, "session_sample_rate", PROPERTY_HINT_RANGE, "0.0,1.0"), set_session_sample_rate, get_session_sample_rate);
+	BIND_PROPERTY(SentryReplayOptions, PropertyInfo(Variant::FLOAT, "on_error_sample_rate", PROPERTY_HINT_RANGE, "0.0,1.0"), set_on_error_sample_rate, get_on_error_sample_rate);
+
+	BIND_ENUM_CONSTANT(QUALITY_LOW);
+	BIND_ENUM_CONSTANT(QUALITY_MEDIUM);
+	BIND_ENUM_CONSTANT(QUALITY_HIGH);
+	BIND_PROPERTY(SentryReplayOptions, PropertyInfo(Variant::INT, "quality", PROPERTY_HINT_ENUM, "Low,Medium,High"), set_quality, get_quality);
+}
+
+// *** SentryExperimentalOptions
+
+void SentryExperimentalOptions::_bind_methods() {
+	BIND_PROPERTY_READONLY(SentryExperimentalOptions, PropertyInfo(Variant::OBJECT, "session_replay", PROPERTY_HINT_TYPE_STRING, "SentryReplayOptions", PROPERTY_USAGE_NONE), get_session_replay);
+}
+
+SentryExperimentalOptions::SentryExperimentalOptions() {
+	session_replay.instantiate();
+}
+
 // *** SentryOptions
 
 void SentryOptions::_define_project_settings(const Ref<SentryOptions> &p_options) {
@@ -308,6 +342,11 @@ void SentryOptions::_define_project_settings(const Ref<SentryOptions> &p_options
 
 	_define_setting("sentry/experimental/attach_screenshot", p_options->attach_screenshot);
 	_define_setting(sentry::make_level_enum_property("sentry/experimental/screenshot_level"), p_options->screenshot_level, false);
+
+	Ref<SentryReplayOptions> session_replay = p_options->get_experimental()->get_session_replay();
+	_define_setting(PropertyInfo(Variant::FLOAT, "sentry/experimental/session_replay/session_sample_rate", PROPERTY_HINT_RANGE, "0.0,1.0"), session_replay->get_session_sample_rate());
+	_define_setting(PropertyInfo(Variant::FLOAT, "sentry/experimental/session_replay/on_error_sample_rate", PROPERTY_HINT_RANGE, "0.0,1.0"), session_replay->get_on_error_sample_rate());
+	_define_setting(PropertyInfo(Variant::INT, "sentry/experimental/session_replay/quality", PROPERTY_HINT_ENUM, "Low,Medium,High"), session_replay->get_quality());
 }
 
 void SentryOptions::_load_project_settings(const Ref<SentryOptions> &p_options) {
@@ -469,6 +508,11 @@ void SentryOptions::_load_project_settings(const Ref<SentryOptions> &p_options) 
 
 	p_options->attach_screenshot = ProjectSettings::get_singleton()->get_setting("sentry/experimental/attach_screenshot", p_options->attach_screenshot);
 	p_options->screenshot_level = (sentry::Level)(int)ProjectSettings::get_singleton()->get_setting("sentry/experimental/screenshot_level", p_options->screenshot_level);
+
+	Ref<SentryReplayOptions> session_replay = p_options->get_experimental()->get_session_replay();
+	session_replay->set_session_sample_rate(ProjectSettings::get_singleton()->get_setting("sentry/experimental/session_replay/session_sample_rate", session_replay->get_session_sample_rate()));
+	session_replay->set_on_error_sample_rate(ProjectSettings::get_singleton()->get_setting("sentry/experimental/session_replay/on_error_sample_rate", session_replay->get_on_error_sample_rate()));
+	session_replay->set_quality((SentryReplayOptions::Quality)(int)ProjectSettings::get_singleton()->get_setting("sentry/experimental/session_replay/quality", session_replay->get_quality()));
 }
 
 void SentryOptions::_init_debug_option(DebugMode p_mode) {
@@ -596,6 +640,7 @@ void SentryOptions::_bind_methods() {
 	BIND_PROPERTY_READONLY(SentryOptions, PropertyInfo(Variant::OBJECT, "web", PROPERTY_HINT_TYPE_STRING, "SentryWebOptions", PROPERTY_USAGE_NONE), get_web);
 	BIND_PROPERTY_READONLY(SentryOptions, PropertyInfo(Variant::OBJECT, "auto_metrics", PROPERTY_HINT_TYPE_STRING, "SentryAutoMetricsOptions", PROPERTY_USAGE_NONE), get_auto_metrics);
 	BIND_PROPERTY_READONLY(SentryOptions, PropertyInfo(Variant::OBJECT, "godot_logger", PROPERTY_HINT_TYPE_STRING, "SentryGodotLoggerOptions", PROPERTY_USAGE_NONE), get_godot_logger);
+	BIND_PROPERTY_READONLY(SentryOptions, PropertyInfo(Variant::OBJECT, "experimental", PROPERTY_HINT_TYPE_STRING, "SentryExperimentalOptions", PROPERTY_USAGE_NONE), get_experimental);
 
 	BIND_ENUM_CONSTANT(TRACE_LIFECYCLE_STATIC);
 	BIND_ENUM_CONSTANT(TRACE_LIFECYCLE_STREAM);
@@ -619,6 +664,7 @@ SentryOptions::SentryOptions() {
 	web.instantiate();
 	auto_metrics.instantiate();
 	godot_logger.instantiate();
+	experimental.instantiate();
 
 	_init_debug_option(DEBUG_DEFAULT);
 }

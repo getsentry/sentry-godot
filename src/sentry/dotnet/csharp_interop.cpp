@@ -224,6 +224,13 @@ struct LoggerLimitsData {
 	int32_t throttle_window_ms;
 };
 
+// Must match layout of SessionReplayOptionsData in NativeBridge.cs.
+struct SessionReplayOptionsData {
+	double session_sample_rate;
+	double on_error_sample_rate;
+	int32_t quality;
+};
+
 // Must match layout of AttachmentMeta in NativeBridge.cs.
 struct AttachmentMeta {
 	GodotStringHandle path;
@@ -245,6 +252,7 @@ struct NativeOptions {
 	NativeOptionsData native;
 	AutoMetricsOptionsData auto_metrics;
 	LoggerLimitsData logger_limits;
+	SessionReplayOptionsData session_replay;
 
 	// NOTE: Strings are native-owned, but C# should "take" all strings or it will leak.
 	GodotStringHandle dsn;
@@ -314,6 +322,7 @@ struct ManagedOptions {
 	NativeOptionsData native;
 	AutoMetricsOptionsData auto_metrics;
 	LoggerLimitsData logger_limits;
+	SessionReplayOptionsData session_replay;
 
 	const char16_t *dsn;
 	int32_t dsn_len;
@@ -414,6 +423,11 @@ static void _apply_managed_options(const ManagedOptions &data, Ref<SentryOptions
 	logger_limits->set_throttle_events(data.logger_limits.throttle_events);
 	logger_limits->set_throttle_window_ms(data.logger_limits.throttle_window_ms);
 
+	Ref<SentryReplayOptions> session_replay = options->get_experimental()->get_session_replay();
+	session_replay->set_session_sample_rate(data.session_replay.session_sample_rate);
+	session_replay->set_on_error_sample_rate(data.session_replay.on_error_sample_rate);
+	session_replay->set_quality(static_cast<SentryReplayOptions::Quality>(data.session_replay.quality));
+
 	options->set_dsn(String::utf16(data.dsn, data.dsn_len));
 	options->set_release(String::utf16(data.release, data.release_len));
 	options->set_dist(String::utf16(data.dist, data.dist_len));
@@ -489,6 +503,11 @@ void _populate_options_data(NativeOptions &r_data, const Ref<SentryOptions> &opt
 	r_data.logger_limits.repeated_error_window_ms = limits->get_repeated_error_window_ms();
 	r_data.logger_limits.throttle_events = limits->get_throttle_events();
 	r_data.logger_limits.throttle_window_ms = limits->get_throttle_window_ms();
+
+	Ref<SentryReplayOptions> session_replay = options->get_experimental()->get_session_replay();
+	r_data.session_replay.session_sample_rate = session_replay->get_session_sample_rate();
+	r_data.session_replay.on_error_sample_rate = session_replay->get_on_error_sample_rate();
+	r_data.session_replay.quality = session_replay->get_quality();
 
 	r_data.dsn = _make_handle(options->get_dsn());
 	r_data.release = _make_handle(options->get_release());

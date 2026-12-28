@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SentryReplayOptions" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Configures Session Replay, which records what the player sees and sends it to Sentry.
+	</brief_description>
+	<description>
+		Contains configuration options for Session Replay, which captures gameplay footage and sends it to Sentry. Access these options through [member SentryExperimentalOptions.session_replay] or Project Settings under [b]Sentry &gt; Experimental[/b].
+		Session Replay is off by default. Set either or both sample rates above [code]0.0[/code] to enable it. [member session_sample_rate] controls the fraction of sessions recorded and sent from the start. In the remaining sessions, [member on_error_sample_rate] controls the chance of sending a replay when an error occurs.
+		[codeblock]
+		SentrySDK.init(func(options: SentryOptions) -&gt; void:
+			var replay := options.experimental.session_replay
+			# Record and send 10% of sessions from the start.
+			replay.session_sample_rate = 0.1
+			# In the remaining sessions, buffer recent gameplay. While buffering,
+			# each error has a 50% chance to trigger a replay upload.
+			replay.on_error_sample_rate = 0.5
+		)
+		[/codeblock]
+		To learn more, visit [url=https://docs.sentry.io/product/explore/session-replay/]Session Replay documentation[/url].
+		[b]Platform support:[/b] Session Replay is not available on any platform yet. These options have no effect in this version.
+		[b]Warning:[/b] Replays include everything shown on the game's screen, without masking. Consider what personal information your game displays before turning this feature on.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="on_error_sample_rate" type="float" setter="set_on_error_sample_rate" getter="get_on_error_sample_rate" default="0.0">
+			Probability that an error triggers a replay, ranging from 0.0 to 1.0. Applies only to sessions not selected by [member session_sample_rate].
+			When this value is above 0.0, the SDK starts recording at the beginning of each session and keeps up to 30 seconds of the most recent gameplay in a rolling buffer. Each time an error occurs while buffering, the SDK uses this probability to decide whether to send the buffered footage to Sentry. Once it sends the footage, the SDK continues recording and sending gameplay for the rest of the session.
+		</member>
+		<member name="quality" type="int" setter="set_quality" getter="get_quality" enum="SentryReplayOptions.Quality" default="1">
+			Video quality of replays. Higher quality produces larger uploads and requires more processing power to encode.
+		</member>
+		<member name="session_sample_rate" type="float" setter="set_session_sample_rate" getter="get_session_sample_rate" default="0.0">
+			Probability that the SDK records and sends a session from the start, ranging from 0.0 to 1.0. For example, [code]0.1[/code] gives each session a 10% chance of being recorded from the start.
+		</member>
+	</members>
+	<constants>
+		<constant name="QUALITY_LOW" value="0" enum="Quality">
+			Lowest video quality, with the smallest uploads.
+		</constant>
+		<constant name="QUALITY_MEDIUM" value="1" enum="Quality">
+			Balance between video quality and upload size.
+		</constant>
+		<constant name="QUALITY_HIGH" value="2" enum="Quality">
+			Highest video quality, with the largest uploads.
+		</constant>
+	</constants>
+</class>

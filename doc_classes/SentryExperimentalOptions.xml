@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SentryExperimentalOptions" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Experimental options for Sentry SDK.
+	</brief_description>
+	<description>
+		Contains configuration options for experimental features of the [SentrySDK]. These features may be unstable or subject to change in future versions.
+		Access these options through [member SentryOptions.experimental] or Project Settings under [b]Sentry &gt; Experimental[/b].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="session_replay" type="SentryReplayOptions" setter="" getter="get_session_replay">
+			Configures Session Replay, which records what the player sees. See [SentryReplayOptions].
+		</member>
+	</members>
+</class>
