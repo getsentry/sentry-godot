@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (3.0.0-beta.2)
+
+### Features
+
+- Android: Add experimental Session Replay, which captures gameplay footage and sends it to Sentry. Session Replay is disabled by default and can be enabled through `SentryOptions.experimental.session_replay` or Project Settings under Sentry > Experimental > Session Replay ([#TBD](https://github.com/getsentry/sentry-godot/pull/TBD))
+
 ## 3.0.0-beta.1
 
 ### Breaking changes
