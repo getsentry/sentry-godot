@@ -445,6 +445,11 @@ void AndroidSDK::init() {
 	optionsData["attach_anr_thread_dump"] = SENTRY_OPTIONS()->get_android()->get_attach_anr_thread_dump();
 	optionsData["shutdown_timeout_ms"] = SENTRY_OPTIONS()->get_shutdown_timeout_ms();
 
+	const Ref<SentryReplayOptions> replay_options = SENTRY_OPTIONS()->get_experimental()->get_session_replay();
+	optionsData["replay_session_sample_rate"] = replay_options->get_session_sample_rate();
+	optionsData["replay_on_error_sample_rate"] = replay_options->get_on_error_sample_rate();
+	optionsData["replay_quality"] = replay_options->get_quality();
+
 	plugin->call(ANDROID_SN(init),
 			optionsData,
 			before_send_handler->get_instance_id(),

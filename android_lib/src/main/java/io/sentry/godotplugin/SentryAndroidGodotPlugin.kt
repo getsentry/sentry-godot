@@ -313,6 +313,9 @@ class SentryAndroidGodotPlugin(godot: Godot) : GodotPlugin(godot) {
             val anrTimeoutIntervalMs = optionsData["anr_timeout_interval_ms"].toLongOrThrow()
             val attachAnrThreadDump = optionsData["attach_anr_thread_dump"] as Boolean
             val shutdownTimeoutMs = optionsData["shutdown_timeout_ms"].toLongOrThrow()
+            val replaySessionSampleRate = optionsData["replay_session_sample_rate"].toDoubleOrThrow()
+            val replayOnErrorSampleRate = optionsData["replay_on_error_sample_rate"].toDoubleOrThrow()
+            val replayQuality = optionsData["replay_quality"].toIntOrThrow().toSentryReplayQuality()
 
             SentryAndroid.init(godot.getActivity()!!.applicationContext) { options ->
                 options.dsn = dsn.ifEmpty { null }
@@ -340,6 +343,10 @@ class SentryAndroidGodotPlugin(godot: Godot) : GodotPlugin(godot) {
                 // breadcrumbs land on the process-wide, native-synced global scope. Our layer owns the current slot for
                 // local (with_scope) data, and captures merge global + local.
                 options.defaultScopeType = ScopeType.GLOBAL
+                options.sessionReplay.sessionSampleRate = replaySessionSampleRate
+                options.sessionReplay.onErrorSampleRate = replayOnErrorSampleRate
+                options.sessionReplay.quality = replayQuality
+                options.sessionReplay.isCaptureSurfaceViews = true
                 options.beforeSend =
                     SentryOptions.BeforeSendCallback { event: SentryEvent, hint: Hint ->
                         Log.v(TAG, "beforeSend: ${event.eventId} isCrashed: ${event.isCrashed}")

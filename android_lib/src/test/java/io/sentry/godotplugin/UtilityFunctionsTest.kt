@@ -1,6 +1,7 @@
 package io.sentry.godotplugin
 
 import io.sentry.SentryLevel
+import io.sentry.SentryReplayOptions.SentryReplayQuality
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -24,6 +25,19 @@ class UtilityFunctionsTest {
         assertEquals(SentryLevel.ERROR, 5.toSentryLevel())
         assertEquals(SentryLevel.ERROR, (-1).toSentryLevel())
         assertEquals(SentryLevel.ERROR, 999.toSentryLevel())
+    }
+
+    @Test
+    fun toSentryReplayQuality_convertsCorrectlyWithValidValues() {
+        assertEquals(SentryReplayQuality.LOW, 0.toSentryReplayQuality())
+        assertEquals(SentryReplayQuality.MEDIUM, 1.toSentryReplayQuality())
+        assertEquals(SentryReplayQuality.HIGH, 2.toSentryReplayQuality())
+    }
+
+    @Test
+    fun toSentryReplayQuality_defaultsToMediumForInvalidValues() {
+        assertEquals(SentryReplayQuality.MEDIUM, 3.toSentryReplayQuality())
+        assertEquals(SentryReplayQuality.MEDIUM, (-1).toSentryReplayQuality())
     }
 
     @Test

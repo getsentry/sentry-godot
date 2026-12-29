@@ -87,6 +87,8 @@ void register_runtime_classes() {
 	GDREGISTER_CLASS(SentryWebOptions);
 	GDREGISTER_CLASS(SentryAutoMetricsOptions);
 	GDREGISTER_CLASS(SentryGodotLoggerOptions);
+	GDREGISTER_CLASS(SentryReplayOptions);
+	GDREGISTER_CLASS(SentryExperimentalOptions);
 	GDREGISTER_CLASS(SentryOptions);
 	GDREGISTER_INTERNAL_CLASS(RuntimeConfig);
 	GDREGISTER_INTERNAL_CLASS(SentryAutoMetrics);

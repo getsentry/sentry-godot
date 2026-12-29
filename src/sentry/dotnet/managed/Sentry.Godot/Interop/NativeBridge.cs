@@ -190,6 +190,15 @@ internal static partial class NativeBridge
         public int throttle_window_ms;
     }
 
+    // Must match layout of SessionReplayOptionsData in csharp_interop.cpp.
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SessionReplayOptionsData
+    {
+        public double session_sample_rate;
+        public double on_error_sample_rate;
+        public int quality;
+    }
+
     // Must match layout of AttachmentMeta in csharp_interop.cpp.
     [StructLayout(LayoutKind.Sequential)]
     private struct AttachmentMeta
@@ -217,6 +226,7 @@ internal static partial class NativeBridge
         public NativeOptionsData native;
         public AutoMetricsOptionsData auto_metrics;
         public LoggerLimitsData logger_limits;
+        public SessionReplayOptionsData session_replay;
         public GodotStringHandle dsn;
         public GodotStringHandle release;
         public GodotStringHandle dist;
@@ -270,6 +280,7 @@ internal static partial class NativeBridge
         public NativeOptionsData native;
         public AutoMetricsOptionsData auto_metrics;
         public LoggerLimitsData logger_limits;
+        public SessionReplayOptionsData session_replay;
         public char* dsn;
         public int dsn_len;
         public char* release;
@@ -758,6 +769,9 @@ internal static partial class NativeBridge
             ThrottleEvents = data.logger_limits.throttle_events,
             ThrottleWindow = TimeSpan.FromMilliseconds(data.logger_limits.throttle_window_ms),
         };
+        opts.Experimental.SessionReplay.SessionSampleRate = data.session_replay.session_sample_rate;
+        opts.Experimental.SessionReplay.OnErrorSampleRate = data.session_replay.on_error_sample_rate;
+        opts.Experimental.SessionReplay.Quality = (SentryReplayQuality)data.session_replay.quality;
         opts.Dsn = data.dsn.TakeString() ?? "";
         opts.Release = data.release.TakeString();
         opts.Distribution = data.dist.TakeString();
@@ -1137,6 +1151,12 @@ internal static partial class NativeBridge
                     repeated_error_window_ms = (int)opts.GodotLogger.Limits.RepeatedErrorWindow.TotalMilliseconds,
                     throttle_events = opts.GodotLogger.Limits.ThrottleEvents,
                     throttle_window_ms = (int)opts.GodotLogger.Limits.ThrottleWindow.TotalMilliseconds,
+                },
+                session_replay = new SessionReplayOptionsData
+                {
+                    session_sample_rate = opts.Experimental.SessionReplay.SessionSampleRate,
+                    on_error_sample_rate = opts.Experimental.SessionReplay.OnErrorSampleRate,
+                    quality = (int)opts.Experimental.SessionReplay.Quality,
                 },
                 dsn = dsnPtr,
                 dsn_len = dsn.Length,

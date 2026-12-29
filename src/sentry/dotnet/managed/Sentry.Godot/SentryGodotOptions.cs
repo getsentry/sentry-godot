@@ -103,6 +103,12 @@ public sealed class SentryGodotOptions : SentryOptions
     /// </summary>
     public SentryAutoMetricsOptions AutoMetrics { get; set; } = new SentryAutoMetricsOptions();
 
+    /// <summary>
+    /// Configures experimental features. Use this to enable and configure features that are not yet stable or
+    /// generally available in this SDK.
+    /// </summary>
+    public SentryExperimentalOptions Experimental { get; } = new();
+
     private readonly List<SentryAttachment> _defaultAttachments = [];
 
     internal IReadOnlyList<SentryAttachment> DefaultAttachments => _defaultAttachments;
@@ -263,6 +269,74 @@ public sealed class SentryAutoMetricsOptions
     /// Used only when <see cref="EnableNetworkMetrics"/> is enabled.
     /// </summary>
     public double NetworkMetricsIntervalSec { get; set; } = 10.0;
+}
+
+/// <summary>
+/// Contains configuration options for experimental features of the Sentry SDK. These features may be unstable or
+/// subject to change in future versions. Access these options through <see cref="SentryGodotOptions.Experimental"/>
+/// or Project Settings under Sentry &gt; Experimental.
+/// </summary>
+/// <seealso cref="SentryGodotOptions"/>
+public sealed class SentryExperimentalOptions
+{
+    /// <summary>
+    /// Configures Session Replay, which records what the player sees. See <see cref="SentryReplayOptions"/>.
+    /// </summary>
+    public SentryReplayOptions SessionReplay { get; } = new();
+}
+
+/// <summary>
+/// Contains configuration options for Session Replay, which captures gameplay footage and sends it to Sentry.
+/// Access these options through <see cref="SentryExperimentalOptions.SessionReplay"/> or Project Settings
+/// under Sentry &gt; Experimental.
+/// </summary>
+/// <remarks>
+/// Session Replay is off by default. Set either or both sample rates above 0.0 to enable it.
+/// <see cref="SessionSampleRate"/> controls the fraction of sessions recorded and sent from the start.
+/// In the remaining sessions, <see cref="OnErrorSampleRate"/> controls the chance of sending a replay when an error occurs.
+/// To learn more, visit <see href="https://docs.sentry.io/product/explore/session-replay/">Session Replay documentation</see>.
+/// Session Replay is available on Android 8.0 or later. These options have no effect on other platforms yet.
+/// Replays include everything shown on the game's screen, without masking. Consider what personal information
+/// your game displays before turning this feature on.
+/// </remarks>
+/// <seealso cref="SentryExperimentalOptions"/>
+public sealed class SentryReplayOptions
+{
+    /// <summary>
+    /// Probability that the SDK records and sends a session from the start, ranging from 0.0 to 1.0.
+    /// For example, <c>0.1</c> gives each session a 10% chance of being recorded from the start.
+    /// </summary>
+    public double SessionSampleRate { get; set; } = 0.0;
+
+    /// <summary>
+    /// Probability that an error triggers a replay, ranging from 0.0 to 1.0.
+    /// Applies only to sessions not selected by <see cref="SessionSampleRate"/>.
+    /// </summary>
+    /// <remarks>
+    /// When this value is above 0.0, the SDK starts recording at the beginning of each session and keeps up to
+    /// 30 seconds of the most recent gameplay in a rolling buffer. Each time an error occurs while buffering,
+    /// the SDK uses this probability to decide whether to send the buffered footage to Sentry. Once it sends
+    /// the footage, the SDK continues recording and sending gameplay for the rest of the session.
+    /// </remarks>
+    public double OnErrorSampleRate { get; set; } = 0.0;
+
+    /// <summary>
+    /// Video quality of replays. Higher quality produces larger uploads and requires more processing power to encode.
+    /// </summary>
+    public SentryReplayQuality Quality { get; set; } = SentryReplayQuality.Medium;
+}
+
+/// <summary>
+/// Video quality of session replays.
+/// </summary>
+public enum SentryReplayQuality
+{
+    /// <summary>Lowest video quality, with the smallest uploads.</summary>
+    Low = 0,
+    /// <summary>Balance between video quality and upload size.</summary>
+    Medium = 1,
+    /// <summary>Highest video quality, with the largest uploads.</summary>
+    High = 2,
 }
 
 /// <summary>
