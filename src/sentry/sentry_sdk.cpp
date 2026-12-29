@@ -273,7 +273,7 @@ void SentrySDK::init(const Callable &p_configuration_callback) {
 
 #if !SDK_ANDROID
 	if (options->get_experimental()->get_session_replay()->is_enabled()) {
-		sentry::logging::print_warning("Session Replay is not supported on this platform yet. No replays will be recorded.");
+		sentry::logging::print_info("Session Replay is not supported on this platform yet. No replays will be recorded.");
 	}
 #endif
 
