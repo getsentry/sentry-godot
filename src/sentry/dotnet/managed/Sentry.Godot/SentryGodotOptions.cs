@@ -295,7 +295,7 @@ public sealed class SentryExperimentalOptions
 /// <see cref="SessionSampleRate"/> controls the fraction of sessions recorded and sent from the start.
 /// In the remaining sessions, <see cref="OnErrorSampleRate"/> controls the chance of sending a replay when an error occurs.
 /// To learn more, visit <see href="https://docs.sentry.io/product/explore/session-replay/">Session Replay documentation</see>.
-/// Session Replay is not available on any platform yet. These options have no effect in this version.
+/// Session Replay is available on Android 8.0 or later. These options have no effect on other platforms yet.
 /// Replays include everything shown on the game's screen, without masking. Consider what personal information
 /// your game displays before turning this feature on.
 /// </remarks>

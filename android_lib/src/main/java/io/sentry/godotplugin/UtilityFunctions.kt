@@ -2,6 +2,7 @@ package io.sentry.godotplugin
 
 import io.sentry.SentryLevel
 import io.sentry.SentryLogLevel
+import io.sentry.SentryReplayOptions.SentryReplayQuality
 import io.sentry.SpanStatus
 import java.util.Date
 import java.time.Instant
@@ -34,6 +35,14 @@ fun Int.toSentrySpanStatus(): SpanStatus =
         0 -> SpanStatus.OK
         // Sentry maps a failure reported without further detail to "unknown_error".
         else -> SpanStatus.UNKNOWN_ERROR
+    }
+
+fun Int.toSentryReplayQuality(): SentryReplayQuality =
+    when (this) {
+        0 -> SentryReplayQuality.LOW
+        1 -> SentryReplayQuality.MEDIUM
+        2 -> SentryReplayQuality.HIGH
+        else -> SentryReplayQuality.MEDIUM
     }
 
 fun SentryLevel.toInt(): Int =

@@ -271,6 +271,12 @@ void SentrySDK::init(const Callable &p_configuration_callback) {
 		WARN_PRINT_ONCE("Sentry: before_send_feedback is not supported on this platform yet - the callback will not run.");
 	}
 
+#if !SDK_ANDROID
+	if (options->get_experimental()->get_session_replay()->is_enabled()) {
+		sentry::logging::print_warning("Session Replay is not supported on this platform yet. No replays will be recorded.");
+	}
+#endif
+
 	sentry::logging::print_debug("Initializing Sentry SDK");
 	internal_sdk->init();
 

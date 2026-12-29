@@ -17,7 +17,7 @@
 		)
 		[/codeblock]
 		To learn more, visit [url=https://docs.sentry.io/product/explore/session-replay/]Session Replay documentation[/url].
-		[b]Platform support:[/b] Session Replay is not available on any platform yet. These options have no effect in this version.
+		[b]Platform support:[/b] Android 8.0 or later. These options have no effect on other platforms yet.
 		[b]Warning:[/b] Replays include everything shown on the game's screen, without masking. Consider what personal information your game displays before turning this feature on.
 	</description>
 	<tutorials>
