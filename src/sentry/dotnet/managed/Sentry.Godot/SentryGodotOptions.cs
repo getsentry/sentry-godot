@@ -229,6 +229,7 @@ public sealed class SentryAutoMetricsOptions
 
     /// <summary>
     /// If enabled, the SDK sends <c>game.perf.used_memory</c> for RAM used by the game process, in bytes,
+    /// <c>game.perf.memory_footprint</c> for the physical memory footprint, in bytes (macOS and iOS only),
     /// <c>game.perf.object_count</c> for instantiated objects, including nodes, and
     /// <c>game.perf.node_count</c> for nodes in the scene tree, including its root.
     /// </summary>

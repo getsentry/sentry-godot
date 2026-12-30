@@ -16,4 +16,8 @@ bool get_process_resident_memory(uint64_t &r_bytes) {
 	return true;
 }
 
+bool get_process_memory_footprint(uint64_t &) {
+	return false;
+}
+
 } // namespace sentry::platform
