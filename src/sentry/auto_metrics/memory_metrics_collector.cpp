@@ -28,6 +28,12 @@ void MemoryMetricsCollector::_process(uint64_t p_now_usec) {
 				static_cast<double>(used_bytes), SentryUnit::get_singleton()->get_byte(), attributes);
 	}
 
+	uint64_t footprint_bytes = 0;
+	if (_read_memory_footprint(footprint_bytes) && footprint_bytes > 0) {
+		SentrySDK::get_singleton()->get_metrics()->gauge("game.perf.memory_footprint",
+				static_cast<double>(footprint_bytes), SentryUnit::get_singleton()->get_byte(), attributes);
+	}
+
 	Performance *performance = Performance::get_singleton();
 	if (performance == nullptr) {
 		SENTRY_PRINT_ONCE(sentry::LEVEL_WARNING, "Performance singleton is not available. Object and node counts will not be collected.");

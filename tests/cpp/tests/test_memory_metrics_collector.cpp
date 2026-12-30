@@ -22,11 +22,18 @@ std::vector<Ref<SentryMetric>> captured_metrics;
 uint64_t resident_bytes = 0;
 int resident_memory_reads = 0;
 bool resident_memory_available = false;
+uint64_t footprint_bytes = 0;
+bool memory_footprint_available = false;
 
 bool read_resident_memory(uint64_t &r_bytes) {
 	++resident_memory_reads;
 	r_bytes = resident_bytes;
 	return resident_memory_available;
+}
+
+bool read_memory_footprint(uint64_t &r_bytes) {
+	r_bytes = footprint_bytes;
+	return memory_footprint_available;
 }
 
 Ref<SentryMetric> record_metric(const Ref<SentryMetric> &p_metric) {
@@ -61,6 +68,8 @@ public:
 		resident_bytes = 0;
 		resident_memory_reads = 0;
 		resident_memory_available = false;
+		footprint_bytes = 0;
+		memory_footprint_available = false;
 		SentrySDK::get_singleton()->init(callable_mp_static(&configure_sdk).bind(p_interval_sec));
 		attributes.setup();
 	}
@@ -79,7 +88,7 @@ TEST_SUITE("Memory metrics collector") {
 		constexpr double interval = 1.0;
 		InitFixture fixture{ interval };
 		REQUIRED_CHECK(SentrySDK::get_singleton()->is_enabled());
-		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory);
+		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory, &read_memory_footprint);
 		collector.process(1'000'000);
 		collector.process(2'000'000);
 		CHECK(captured_metrics.empty());
@@ -97,7 +106,7 @@ TEST_SUITE("Memory metrics collector") {
 		constexpr double interval = 1.0;
 		InitFixture fixture{ interval };
 		REQUIRED_CHECK(SentrySDK::get_singleton()->is_enabled());
-		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory);
+		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory, &read_memory_footprint);
 		collector.set_enabled(true);
 		collector.process(1'000'000); // baseline
 		Performance *performance = Performance::get_singleton();
@@ -122,7 +131,7 @@ TEST_SUITE("Memory metrics collector") {
 		InitFixture fixture{ interval };
 		REQUIRED_CHECK(SentrySDK::get_singleton()->is_enabled());
 		resident_memory_available = true;
-		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory);
+		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory, &read_memory_footprint);
 		collector.set_enabled(true);
 
 		SUBCASE("Values larger than 32 bits retain their byte value") {
@@ -151,17 +160,52 @@ TEST_SUITE("Memory metrics collector") {
 		}
 	}
 
+	TEST_CASE("Emits positive memory footprint as a byte gauge and skips zero") {
+		constexpr double interval = 1.0;
+		InitFixture fixture{ interval };
+		REQUIRED_CHECK(SentrySDK::get_singleton()->is_enabled());
+		memory_footprint_available = true;
+		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory, &read_memory_footprint);
+		collector.set_enabled(true);
+
+		SUBCASE("Reported separately from used memory") {
+			resident_memory_available = true;
+			resident_bytes = 123'456;
+			footprint_bytes = 8'000'000'000;
+			collector.process(1'000'000); // baseline
+			collector.process(2'000'000); // 1s passed since baseline
+			CHECK(captured_metrics.size() == 4);
+			Ref<SentryMetric> metric = find_metric("game.perf.memory_footprint");
+			REQUIRED_CHECK(metric.is_valid());
+			CHECK(metric->get_type() == SentryMetric::METRIC_GAUGE);
+			CHECK(metric->get_value() == static_cast<double>(footprint_bytes));
+			CHECK(metric->get_unit() == "byte");
+			Ref<SentryMetric> used_memory_metric = find_metric("game.perf.used_memory");
+			REQUIRED_CHECK(used_memory_metric.is_valid());
+			CHECK(used_memory_metric->get_value() == static_cast<double>(resident_bytes));
+		}
+		SUBCASE("Zero is skipped") {
+			footprint_bytes = 0;
+			collector.process(1'000'000); // baseline
+			collector.process(2'000'000); // 1s passed since baseline
+			CHECK(find_metric("game.perf.memory_footprint").is_null());
+			CHECK(captured_metrics.size() == 2);
+		}
+	}
+
 	TEST_CASE("Attaches the shared attributes to every memory metric") {
 		constexpr double interval = 1.0;
 		InitFixture fixture{ interval };
 		REQUIRED_CHECK(SentrySDK::get_singleton()->is_enabled());
 		resident_memory_available = true;
 		resident_bytes = 123'456;
-		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory);
+		memory_footprint_available = true;
+		footprint_bytes = 234'567;
+		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory, &read_memory_footprint);
 		collector.set_enabled(true);
 		collector.process(1'000'000); // baseline
 		collector.process(2'000'000); // 1s passed since baseline
-		REQUIRED_CHECK(captured_metrics.size() == 3);
+		REQUIRED_CHECK(captured_metrics.size() == 4);
 		const Dictionary &attributes = fixture.attributes.get_current();
 		REQUIRED_CHECK(attributes.has("cpu.cores"));
 		for (const auto &metric : captured_metrics) {
@@ -174,7 +218,7 @@ TEST_SUITE("Memory metrics collector") {
 		constexpr double interval = 1.25;
 		InitFixture fixture{ interval };
 		REQUIRED_CHECK(SentrySDK::get_singleton()->is_enabled());
-		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory);
+		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory, &read_memory_footprint);
 		collector.set_enabled(true);
 		collector.process(1'000'000); // baseline
 		collector.process(2'249'999); // just before the reporting deadline
@@ -195,7 +239,7 @@ TEST_SUITE("Memory metrics collector") {
 		constexpr double interval = 1.0;
 		InitFixture fixture{ interval };
 		REQUIRED_CHECK(SentrySDK::get_singleton()->is_enabled());
-		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory);
+		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory, &read_memory_footprint);
 		collector.set_enabled(true);
 		collector.process(1'000'000); // baseline
 		collector.process(121'000'000); // 120s stall
@@ -210,7 +254,7 @@ TEST_SUITE("Memory metrics collector") {
 		constexpr double interval = 1.0;
 		InitFixture fixture{ interval };
 		REQUIRED_CHECK(SentrySDK::get_singleton()->is_enabled());
-		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory);
+		MemoryMetricsCollector collector(fixture.attributes, &read_resident_memory, &read_memory_footprint);
 		collector.set_enabled(true);
 		collector.process(1'000'000); // baseline
 		collector.process(1'250'000); // 0.25s passed since baseline

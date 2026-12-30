@@ -14,6 +14,17 @@ TEST_SUITE("Platform queries") {
 		CHECK(bytes == 42);
 #endif
 	}
+
+	TEST_CASE("Queries current process memory footprint on Apple platforms") {
+		uint64_t bytes = 42;
+#if defined(MACOS_ENABLED) || defined(IOS_ENABLED)
+		REQUIRED_CHECK(sentry::platform::get_process_memory_footprint(bytes));
+		CHECK(bytes > 42);
+#else
+		CHECK_FALSE(sentry::platform::get_process_memory_footprint(bytes));
+		CHECK(bytes == 42);
+#endif
+	}
 }
 
 #endif // TESTS_ENABLED
