@@ -5,6 +5,7 @@
 ### Features
 
 - Add context accessors to SentryEvent ([#1175](https://github.com/getsentry/sentry-godot/pull/1175))
+- macOS/iOS: Add `game.perf.memory_footprint` to automatic memory metrics, reporting the physical memory footprint of the game process ([#1198](https://github.com/getsentry/sentry-godot/pull/1198))
 
 ### Fixes
 
