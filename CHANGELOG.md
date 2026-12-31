@@ -23,6 +23,9 @@
 - Bump Sentry JavaScript from v11.27.0 to v11.30.0 ([#1179](https://github.com/getsentry/sentry-godot/pull/1179), [#1190](https://github.com/getsentry/sentry-godot/pull/1190), [#1197](https://github.com/getsentry/sentry-godot/pull/1197))
   - [changelog](https://github.com/getsentry/sentry-javascript/blob/develop/CHANGELOG.md#11300)
   - [diff](https://github.com/getsentry/sentry-javascript/compare/11.27.0...11.30.0)
+- Bump Sentry .NET SDK from v7.1.0 to v7.1.1 ([#1195](https://github.com/getsentry/sentry-godot/pull/1195))
+  - [changelog](https://github.com/getsentry/sentry-dotnet/blob/main/CHANGELOG.md#711)
+  - [diff](https://github.com/getsentry/sentry-dotnet/compare/7.1.0...7.1.1)
 
 ## 2.6.1
 

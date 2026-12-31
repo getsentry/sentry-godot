@@ -3,6 +3,6 @@
 -->
 <Project>
   <PropertyGroup>
-    <SentryVersion>7.1.0</SentryVersion>
+    <SentryVersion>7.1.1</SentryVersion>
   </PropertyGroup>
 </Project>
